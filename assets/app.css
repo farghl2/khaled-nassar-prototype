@@ -453,3 +453,11 @@ body.focus main.site{padding-top:24px}
 .press-item .src{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
 .press-item .src a{color:var(--brand);font-weight:600;display:inline-flex;align-items:center;min-height:44px}
 .press-note{font-size:.78rem;color:var(--muted);background:var(--surface-2);border-radius:10px;padding:8px 12px}
+/* audio player */
+.audio .wave{cursor:pointer;height:22px;background-clip:content-box;padding-block:2px}
+.audio .wave:focus-visible{outline:3px solid var(--brand);outline-offset:4px}
+.audio .tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.audio .t{min-width:72px;text-align:center}
+.audio .info-btn{width:36px;height:36px;margin-inline-start:-6px;color:var(--muted)}
+.audio .info-btn .icon{width:20px;height:20px}
+.audio .play:disabled{opacity:.4;cursor:not-allowed}

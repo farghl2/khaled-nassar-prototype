@@ -30,7 +30,7 @@ P.page({
           <div class="byline">${P.avatar()}<div><a class="who" href="about.html">${L(P.D.journalist.name)}</a>
             <div class="when">${P.t("published")} ${P.fmtDate(a.date, true)}${a.updated ? ` · ${P.t("updated")} ${P.fmtDate(a.updated, true)}` : ""} · ${P.t("minRead", a.read)}</div></div></div>
           <div class="row" style="justify-content:space-between">
-            <div class="audio" style="flex:1;max-width:320px"><button class="play" aria-label="${P.t("listen")}">${P.icon("play")}</button><span class="wave"><i></i></span><span class="small num">4:30</span></div>
+            <div style="flex:1;max-width:360px">${P.player({ src: "article-" + a.slug, kind: "article" })}</div>
             <div class="reader-tools" aria-label="${P.t("textSize")}"><button class="icon-btn" data-size="-1" aria-label="A-"><b style="font-size:.8rem">A−</b></button><button class="icon-btn" data-size="1" aria-label="A+"><b>A+</b></button></div>
           </div>
         </header>
@@ -65,7 +65,6 @@ P.page({
     document.querySelectorAll("[data-size]").forEach(b => b.addEventListener("click", () => {
       const s = Math.min(1.3, Math.max(.9, parseFloat(P.store.get("scale", "1")) + .1 * +b.dataset.size));
       P.store.set("scale", s.toFixed(1)); document.documentElement.style.setProperty("--scale", s.toFixed(1)); }));
-    document.querySelectorAll(".audio .play").forEach(b => b.addEventListener("click", () => { const w = b.parentElement.querySelector(".wave i"); const on = w.style.width !== "45%"; w.style.width = on ? "45%" : "0"; b.innerHTML = P.icon(on ? "pause" : "play"); }));
     document.querySelector("[data-ask]")?.addEventListener("click", askModal);
   }
 });

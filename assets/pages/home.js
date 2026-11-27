@@ -20,7 +20,7 @@ P.page({
           <span class="muted small">${meta(lead)}</span></a>
         <section class="brief-card" aria-labelledby="bt">
           <div class="row" style="justify-content:space-between"><h2 id="bt" style="font-size:1.15rem">${P.t("todayBrief")}</h2><span class="pill">${P.fmtDate(D.brief.date)}</span></div>
-          <div class="audio"><button class="play" aria-label="${P.t("listen")}">${P.icon("play")}</button><span class="wave"><i></i></span><span class="small num">${D.brief.audio}</span></div>
+          ${P.player({ src: "brief", kind: "brief" })}
           <ol>${D.brief.items.map(i => `<li>${P.esc(P.L(i.what))}</li>`).join("")}</ol>
           <a class="btn" href="brief.html">${P.t("brief")} ${P.icon("arrow", "flip")}</a>
         </section>
@@ -61,6 +61,5 @@ P.page({
   after() {
     P.store.set("visited", "1");
     document.getElementById("more")?.addEventListener("click", e => { e.target.textContent = "…"; setTimeout(() => P.toast(P.lang === "ar" ? "?page=2 · نموذج" : "?page=2 · prototype"), 300); setTimeout(() => e.target.textContent = P.t("more"), 600); });
-    document.querySelectorAll(".audio .play").forEach(b => b.addEventListener("click", () => { const w = b.parentElement.querySelector(".wave i"); w.style.width = w.style.width === "60%" ? "0" : "60%"; b.innerHTML = P.icon(w.style.width === "60%" ? "pause" : "play"); }));
   }
 });

@@ -63,7 +63,7 @@
     plus: '<path d="M12 5v14M5 12h14"/>', bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
     ai: '<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
     home: '<path d="M3 11 12 4l9 7v9H5v-9"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-    file: '<path d="M3 7h6l2 2h10v10H3z"/>', text: '<path d="M4 7V5h16v2M9 19h6M12 5v14"/>', check: '<path d="m5 12 5 5 9-10"/>'
+    file: '<path d="M3 7h6l2 2h10v10H3z"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', text: '<path d="M4 7V5h16v2M9 19h6M12 5v14"/>', check: '<path d="m5 12 5 5 9-10"/>'
   };
   const icon = (n, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
 
@@ -107,6 +107,16 @@
     credit(o) {
       const im = o && o.img && D.images && D.images[o.img];
       return im ? `${P.lang === "ar" ? "صورة" : "Photo"}: <bdi>${P.esc(im.author)}</bdi> · <a href="${im.page}" rel="noopener">${im.license}</a> · Wikimedia Commons` : (P.lang === "ar" ? "صورة توضيحية" : "Illustrative image");
+    },
+    /* Audio player: real audio file per language, progress you can tap to seek, and an info button. */
+    player({ src, kind = "brief", ticks = [] }) {
+      const file = `${src}-${P.lang}.mp3`;
+      return `<div class="audio" data-player>
+        <button class="play" aria-label="${P.t("listen")}">${icon("play")}</button>
+        <span class="wave" role="slider" tabindex="0" aria-label="${P.lang === "ar" ? "مكان التشغيل" : "Playback position"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i>${ticks.map(t => `<span class="tick" style="inset-inline-start:${t}%"></span>`).join("")}</span>
+        <span class="small num t">--:--</span>
+        <button class="icon-btn info-btn" data-audio-info="${kind}" aria-label="${P.lang === "ar" ? "شنو هذا؟" : "What is this?"}">${icon("info")}</button>
+        <audio preload="metadata" src="assets/audio/${file}"></audio></div>`;
     },
     url(page, slug) { return slug ? `${page}.html#${slug}` : `${page}.html`; },
     toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); },
@@ -203,6 +213,33 @@
       <strong>${P.t("dashboard")}</strong><div class="grid">${adm.map(([p, k]) => `<a href="${p}.html"><span>${P.t(k)}</span><span class="muted small">${p}.html</span></a>`).join("")}</div></div>`);
   }
 
+  const fmt = t => isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "--:--";
+  function wirePlayers() {
+    document.querySelectorAll("[data-player]").forEach(pl => {
+      if (pl.dataset.wired) return; pl.dataset.wired = "1";
+      const au = pl.querySelector("audio"), btn = pl.querySelector(".play"), bar = pl.querySelector(".wave"), fill = bar.querySelector("i"), t = pl.querySelector(".t");
+      const show = () => { const pct = au.duration ? au.currentTime / au.duration * 100 : 0; fill.style.width = pct + "%"; bar.setAttribute("aria-valuenow", Math.round(pct));
+        t.textContent = au.currentTime > 0 ? `${fmt(au.currentTime)} / ${fmt(au.duration)}` : fmt(au.duration); };
+      au.addEventListener("loadedmetadata", show); au.addEventListener("timeupdate", show);
+      au.addEventListener("play", () => { document.querySelectorAll("[data-player] audio").forEach(o => o !== au && o.pause()); btn.innerHTML = icon("pause"); });
+      au.addEventListener("pause", () => btn.innerHTML = icon("play"));
+      au.addEventListener("ended", () => { btn.innerHTML = icon("play"); });
+      au.addEventListener("error", () => { t.textContent = P.lang === "ar" ? "غير متوفر" : "Unavailable"; btn.disabled = true; });
+      btn.addEventListener("click", () => au.paused ? au.play().catch(() => { }) : au.pause());
+      const seek = x => { const r = bar.getBoundingClientRect(); let f = (x - r.left) / r.width; if (document.documentElement.dir === "rtl") f = 1 - f; if (au.duration) au.currentTime = Math.min(1, Math.max(0, f)) * au.duration; };
+      bar.addEventListener("click", e => seek(e.clientX));
+      bar.addEventListener("keydown", e => { if (!au.duration) return; const back = document.documentElement.dir === "rtl" ? "ArrowRight" : "ArrowLeft"; if (e.key === back) au.currentTime -= 10; else if (e.key.startsWith("Arrow")) au.currentTime += 10; });
+      show();
+    });
+  }
+  const AUDIO_INFO = {
+    brief: { ar: ["النسخة الصوتية للموجز", "هذا الموجز نفسه مسجّل بالصوت، تسمعه في دقايق قليلة وإنت سايق أو مشغول. نفس الملف ينرسل على قناة الواتساب.", "في هذا النموذج الصوت مولّد آليًا للتجربة. في النسخة الحقيقية يسجّله خالد نصار بصوته."],
+             en: ["The audio brief", "The same brief, recorded as audio: listen in a few minutes while driving or busy. The same file goes out on the WhatsApp channel.", "In this prototype the voice is computer-generated for testing. In the real product Khaled Nassar records it in his own voice."] },
+    article: { ar: ["استمع للمقال", "نسخة صوتية من المقال تقدر تسمعها بدل ما تقراه، وتكمل حتى لو نزلت في الصفحة.", "في هذا النموذج الصوت مولّد آليًا للتجربة. في النسخة الحقيقية يكون بصوت خالد نصار."],
+               en: ["Listen to this article", "An audio version you can listen to instead of reading; it keeps playing while you scroll.", "In this prototype the voice is computer-generated for testing. In the real product it is Khaled Nassar's voice."] },
+    longread: { ar: ["استمع للتحقيق بالفصول", "التحقيق كامل بالصوت. العلامات على الشريط هي بدايات الفصول، اضغط على أي مكان في الشريط عشان تنتقل له.", "في هذا النموذج الصوت مولّد آليًا للتجربة. في النسخة الحقيقية يكون بصوت خالد نصار."],
+                en: ["Listen by chapter", "The whole investigation as audio. Marks on the bar are chapter starts; tap anywhere on the bar to jump there.", "In this prototype the voice is computer-generated for testing. In the real product it is Khaled Nassar's voice."] }
+  };
   let current = null;
   P.rerender = () => current && current();
 
@@ -223,8 +260,12 @@
           <button class="proto-fab" data-act="map">${P.t("protoMap")}</button>`;
       }
       after && after();
+      wirePlayers();
     };
     document.addEventListener("click", e => {
+      const inf = e.target.closest("[data-audio-info]");
+      if (inf) { const [h, body, note] = AUDIO_INFO[inf.dataset.audioInfo][P.lang];
+        P.modal(`<div class="row" style="justify-content:space-between"><h2>${h}</h2><button class="icon-btn" data-close aria-label="${P.t("close")}">${icon("x")}</button></div><p>${body}</p><p class="press-note">${note}</p><button class="btn" data-close>${P.lang === "ar" ? "تمام" : "Got it"}</button>`); return; }
       const a = e.target.closest("[data-act]"); if (!a) return;
       const act = a.dataset.act;
       if (act === "lang") { store.set("lang", P.other()); P.rerender(); window.scrollTo(0, 0); }

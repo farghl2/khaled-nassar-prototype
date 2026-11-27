@@ -56,7 +56,7 @@ P.page({
           <a class="btn primary" href="#${LR.chapters[0].id}" data-jump="${LR.chapters[0].id}">${tx("ابدأ القراءة", "Start reading")}</a>
           <button class="btn" id="saveBtn" aria-pressed="${saved}">${saved ? "✓ " + tx("محفوظ", "Saved") : tx("احفظه لبعدين", "Save for later")}</button>
         </div>
-        <div class="audio audio-ch"><button class="play" aria-label="${P.t("listen")}">${P.icon("play")}</button><span class="wave" style="position:relative"><i></i>${LR.chapters.map((c, i) => i ? `<span class="tick" style="inset-inline-start:${(i / LR.chapters.length * 100).toFixed(0)}%"></span>` : "").join("")}</span><span class="small num">${total}:00</span></div>
+        ${P.player({ src: "longread", kind: "longread", ticks: LR.chapters.slice(1).map((c, i) => Math.round(LR.chapters.slice(0, i + 1).reduce((n, x) => n + chapterWords(x), 0) / LR.chapters.reduce((n, x) => n + chapterWords(x), 0) * 100)) })}
       </div>
       <div class="lr-layout" style="margin-top:12px">
         <aside class="lr-aside"><p class="small muted" style="padding:0 10px 6px;font-weight:700">${tx("الفصول", "Contents")}</p>${toc}</aside>
@@ -127,7 +127,6 @@ P.page({
     document.getElementById("saveBtn").onclick = () => { const on = P.store.get("saved-" + LR.slug, "") === "1"; P.store.set("saved-" + LR.slug, on ? "" : "1"); P.toast(on ? tx("انشال من المحفوظات", "Removed from saved") : tx("انحفظ، تقدر تقراه بدون نت", "Saved, available offline")); const y = scrollY; P.rerender(); scrollTo(0, y); };
     document.getElementById("followSeries").onclick = () => P.toast(tx("بتشوف الجزء الجاي في «من آخر مرة جيت»", "You'll see the next part in “Since your last visit”"));
     document.querySelectorAll("[data-doc]").forEach(b => b.onclick = () => P.toast(tx("فتح المستند · نموذج", "Opening document · prototype")));
-    document.querySelectorAll(".audio .play").forEach(b => b.onclick = () => { const w = b.parentElement.querySelector(".wave i"); const on = w.style.width !== "22%"; w.style.width = on ? "22%" : "0"; b.innerHTML = P.icon(on ? "pause" : "play"); });
     document.querySelectorAll("[data-share]").forEach(b => b.onclick = e => { e.preventDefault(); P.toast(b.dataset.share === "copy" ? P.t("copied") : b.dataset.share === "wa" ? "WhatsApp ↗" : P.t("share")); });
 
     // entry: chapter anchor wins, else offer resume
