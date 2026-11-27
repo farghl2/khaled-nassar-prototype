@@ -124,7 +124,7 @@
   function applyDocLang() {
     document.documentElement.lang = P.lang;
     document.documentElement.dir = P.lang === "ar" ? "rtl" : "ltr";
-    const th = store.get("theme", ""); if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme;
+    const th = store.get("theme", "light"); if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme;
     document.documentElement.style.setProperty("--scale", store.get("scale", "1"));
   }
 
