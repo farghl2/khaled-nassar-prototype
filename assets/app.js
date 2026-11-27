@@ -1,0 +1,240 @@
+/* Prototype shell: language, theme, text size, header/footer, admin layout, helpers. */
+(function () {
+  const D = window.DATA;
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("proto-" + k); return v === null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("proto-" + k, v); } catch (e) { } }
+  };
+
+  /* Interface copy. Arabic uses the Kuwaiti-dialect labels from appendix A of the user stories. */
+  const dict = {
+    ar: {
+      proto: "نموذج أولي · المحتوى تجريبي", tagline: "رأي وتحليل من الكويت", home: "الرئيسية", sections: "الأقسام", brief: "الموجز",
+      files: "الملفات", opinion: "الرأي", about: "عن الصحفي", search: "دوّر", menu: "القائمة", switchLang: "English",
+      breaking: "عاجل", minAgo: (n) => `قبل ${n} د`, dismiss: "إخفاء", todayBrief: "موجز اليوم", minRead: (n) => `تقراه بـ ${n} دقايق`,
+      since: "من آخر مرة جيت", sinceText: "تحديثين في ملف قانون الإعلام، وموجز اليوم نزل", latest: "آخر الأخبار", more: "شوف أكثر",
+      activeFiles: "الملفات النشطة", allFiles: "كل الملفات", updates: (n) => `${n} تحديث`, opinionAnalysis: "رأي وتحليل",
+      mostRead: "الأكثر قراءة", waTitle: "تابعني على الواتساب", waText: "موجز اليوم وكل جديد يوصلك على قناتي.", waBtn: "تابع القناة",
+      statement: "منصة شخصية تعبّر عن رأي صاحبها", editorial: "السياسة التحريرية", corrections: "سجل التصحيحات", correctionsPolicy: "سياسة التصحيح",
+      privacy: "الخصوصية", contact: "تواصل", advertise: "الإعلان والرعاية", rss: "RSS",
+      consent: "نستخدم أدوات تحليل عشان نطوّر الموقع. توافق؟", accept: "أوافق", decline: "لا",
+      what: "شنو صار؟", why: "ليش يهمك؟", take: "رأيي", how: "شلون عرفنا؟", correction: "تصحيح", updated: "تحدّث", published: "نُشر",
+      partOf: "هذا جزء من ملف:", lastInFile: "آخر التحديثات في الملف", related: "مقالات مرتبطة", share: "شارك", copy: "انسخ الرابط", copied: "انتسخ الرابط",
+      whatsapp: "واتساب", listen: "اسمع", textSize: "حجم الخط", dark: "الوضع الليلي", where: "وين وصلنا؟", keyQ: "أهم الأسئلة",
+      timeline: "التسلسل الزمني", follow: "تابع الملف", following: "متابَع", ask: "اسألني", allInFile: "كل ما نُشر في الملف",
+      live: "قاعد يصير الحين", keyOnly: "المهم بس", all: "الكل", newUpdates: (n) => `${n} تحديثات جديدة`, lastUpdate: "آخر تحديث",
+      searchPh: "دوّر على خبر…", nothing: "ما لقينا شي", tryFiles: "جرّب الملفات النشطة:", results: (n) => `${n} نتيجة`,
+      onlyAr: "هالمقال موجود بالعربي بس", onlyEn: "هالمقال موجود بالإنجليزي بس", sample: "بيانات تجريبية",
+      protoMap: "خريطة النموذج", public: "الموقع العام", dashboard: "لوحة التحكم", close: "إغلاق",
+      overview: "نظرة عامة", articles: "المقالات", newArticle: "مقال جديد", quick: "عاجل سريع", aiVis: "ظهور الذكاء الاصطناعي", report: "تقرير مقال",
+      analytics: "التحليلات", content: "المحتوى", settings: "الإعدادات", viewSite: "شوف الموقع", longRead: "قراءة طويلة", longEditor: "محرر القراءة الطويلة", longReads: "قراءات طويلة", press: "من الصحافة الكويتية", credits: "حقوق الصور", gotQ: "وصلنا سؤالك. إذا اخترناه، بتلقى الرد بالموجز أو بالملف."
+    },
+    en: {
+      proto: "Prototype · sample content", tagline: "Opinion and analysis from Kuwait", home: "Home", sections: "Sections", brief: "Brief",
+      files: "Story files", opinion: "Opinion", about: "About", search: "Search", menu: "Menu", switchLang: "عربي",
+      breaking: "Breaking", minAgo: (n) => `${n} min ago`, dismiss: "Dismiss", todayBrief: "Today's brief", minRead: (n) => `${n} min read`,
+      since: "Since your last visit", sinceText: "2 updates in the media law file, and today's brief is out", latest: "Latest", more: "Load more",
+      activeFiles: "Active story files", allFiles: "All story files", updates: (n) => `${n} updates`, opinionAnalysis: "Opinion & analysis",
+      mostRead: "Most read", waTitle: "Follow me on WhatsApp", waText: "Today's brief and every new piece, straight to my channel.", waBtn: "Follow the channel",
+      statement: "A personal platform expressing the views of its owner", editorial: "Editorial policy", corrections: "Corrections log", correctionsPolicy: "Corrections policy",
+      privacy: "Privacy", contact: "Contact", advertise: "Advertise", rss: "RSS",
+      consent: "We use analytics to improve the site. OK with that?", accept: "Accept", decline: "Decline",
+      what: "What happened", why: "Why it matters", take: "My take", how: "How we know", correction: "Correction", updated: "Updated", published: "Published",
+      partOf: "Part of:", lastInFile: "Latest in this file", related: "Related", share: "Share", copy: "Copy link", copied: "Link copied",
+      whatsapp: "WhatsApp", listen: "Listen", textSize: "Text size", dark: "Dark mode", where: "Where things stand", keyQ: "Key questions",
+      timeline: "Timeline", follow: "Follow", following: "Following", ask: "Ask me", allInFile: "Everything in this file",
+      live: "Happening now", keyOnly: "Key updates only", all: "All", newUpdates: (n) => `${n} new updates`, lastUpdate: "Last updated",
+      searchPh: "Search articles…", nothing: "Nothing found", tryFiles: "Try the active story files:", results: (n) => `${n} results`,
+      onlyAr: "This article is available in Arabic only", onlyEn: "This article is available in English only", sample: "Sample data",
+      protoMap: "Prototype map", public: "Public site", dashboard: "Dashboard", close: "Close",
+      overview: "Overview", articles: "Articles", newArticle: "New article", quick: "Quick breaking", aiVis: "AI visibility", report: "Article report",
+      analytics: "Analytics", content: "Content", settings: "Settings", viewSite: "View site", longRead: "Long read", longEditor: "Long-read editor", longReads: "Long reads", press: "From the Kuwaiti press", credits: "Photo credits", gotQ: "Got your question. If we pick it, the answer will appear in the brief or the story file."
+    }
+  };
+
+  const ICONS = {
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', play: '<path d="M7 5v14l12-7z" fill="currentColor" stroke="none"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>', link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+    wa: '<path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2z"/>',
+    arrow: '<path d="M15 6l-6 6 6 6"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', doc: '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
+    ai: '<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
+    home: '<path d="M3 11 12 4l9 7v9H5v-9"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    file: '<path d="M3 7h6l2 2h10v10H3z"/>', text: '<path d="M4 7V5h16v2M9 19h6M12 5v14"/>', check: '<path d="m5 12 5 5 9-10"/>'
+  };
+  const icon = (n, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+
+  if (window.LONGREAD && !D.articles.some(a => a.slug === window.LONGREAD.slug)) {
+    const L = window.LONGREAD;
+    D.articles.unshift({ slug: L.slug, img: L.img, type: L.type, section: L.section, file: L.file, hue: L.hue, date: L.date, updated: L.updated, read: Math.round(L.chapters.reduce((n, c) => n + c.blocks.reduce((m, b) => m + String((b.p || b.take || b.quote || {}).ar || "").split(/\s+/).length, 0), 0) / 170), views: 21650, en: true, long: true,
+      tags: { ar: ["الإسكان", "البنية التحتية"], en: ["Housing", "Infrastructure"] }, title: L.title, sub: L.standfirst, what: L.inShort, body: { ar: [], en: [] }, sources: { ar: [], en: [] } });
+  }
+  const P = window.P = {
+    D, store, icon,
+    get lang() { return store.get("lang", "ar") === "en" ? "en" : "ar"; },
+    t(k, ...a) { const v = dict[P.lang][k]; return typeof v === "function" ? v(...a) : (v ?? k); },
+    L(o) { if (!o) return ""; return o[P.lang] ?? ""; },
+    other() { return P.lang === "ar" ? "en" : "ar"; },
+    esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); },
+    fmtDate(iso, withTime) {
+      const d = new Date(iso); const o = { day: "numeric", month: P.lang === "ar" ? "long" : "short", year: "numeric" };
+      if (withTime) { o.hour = "numeric"; o.minute = "2-digit"; }
+      return new Intl.DateTimeFormat(P.lang === "ar" ? "ar-KW-u-nu-latn" : "en-US", o).format(d);
+    },
+    num(n) { return new Intl.NumberFormat(P.lang === "ar" ? "ar-KW-u-nu-latn" : "en-US").format(n); },
+    pct(n) { return (n > 0 ? "+" : "") + n.toFixed(1) + "%"; },
+    article(slug) { return D.articles.find(a => a.slug === slug); },
+    file(slug) { return D.files.find(f => f.slug === slug); },
+    section(slug) { return D.sections.find(s => s.slug === slug); },
+    typeName(t) { return P.L(D.types[t]); },
+    inLang(a) { return P.lang === "ar" || a.en; },
+    typeLabel(a) {
+      const cls = a.type === "opinion" || a.type === "analysis" ? "opinion" : a.type === "breaking" ? "breaking" : "";
+      return `<span class="label ${cls}">${P.typeName(a.type)}${a.file ? ` · ${P.esc(P.L(P.file(a.file).name))}` : ""}</span>`;
+    },
+    avatar(size = 44) {
+      return `<img class="avatar" src="assets/img/journalist.jpg" width="${size}" height="${size}" alt="${P.esc(P.L(D.journalist.name))}" style="width:${size}px;height:${size}px" onerror="P.avatarFallback(this)">`;
+    },
+    avatarFallback(img) { const s = document.createElement("span"); s.className = "ph"; s.style.cssText = `--h:180;width:${img.width}px;height:${img.width}px;aspect-ratio:1;border-radius:50%;flex:none;display:block`; img.replaceWith(s); },
+    pic(o, cls = "", style = "") {
+      const im = o && o.img && D.images && D.images[o.img];
+      if (!im) return `<div class="ph ${cls}" style="--h:${(o && o.hue) || 170};${style}"></div>`;
+      return `<img class="ph-img ${cls}" src="assets/img/${im.file}" alt="${P.esc(P.L(im.alt))}" loading="lazy" style="${style}" title="${P.esc(im.author)} · ${im.license}">`;
+    },
+    credit(o) {
+      const im = o && o.img && D.images && D.images[o.img];
+      return im ? `${P.lang === "ar" ? "صورة" : "Photo"}: <bdi>${P.esc(im.author)}</bdi> · <a href="${im.page}" rel="noopener">${im.license}</a> · Wikimedia Commons` : (P.lang === "ar" ? "صورة توضيحية" : "Illustrative image");
+    },
+    url(page, slug) { return slug ? `${page}.html#${slug}` : `${page}.html`; },
+    toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); },
+    modal(html) {
+      const b = document.createElement("div"); b.className = "modal-back"; b.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+      b.addEventListener("click", e => { if (e.target === b || e.target.closest("[data-close]")) b.remove(); });
+      document.body.appendChild(b); return b;
+    },
+    // seeded pseudo-random so sample charts look the same on every load
+    rng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; },
+    series(n, base, swing, seed, trend = 0) { const r = P.rng(seed); return Array.from({ length: n }, (_, i) => Math.round(base * (1 + trend * i / n) + (r() - .4) * swing * (1 + (i % 7 === 4 || i % 7 === 5 ? .35 : 0)))); },
+    css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+  };
+
+  function applyDocLang() {
+    document.documentElement.lang = P.lang;
+    document.documentElement.dir = P.lang === "ar" ? "rtl" : "ltr";
+    const th = store.get("theme", ""); if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme;
+    document.documentElement.style.setProperty("--scale", store.get("scale", "1"));
+  }
+
+  function toggleTheme() {
+    const isDark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+    store.set("theme", isDark ? "light" : "dark"); applyDocLang(); P.rerender();
+  }
+
+  /* ---------------- PUBLIC SHELL ---------------- */
+  function publicHeader(page) {
+    const nav = [["home", "home"], ["brief", "brief"], ["files", "files"], ["opinion", "opinion"], ["about", "about"]];
+    const isDark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+    const b = D.breaking; const dismissed = store.get("dismiss-" + b.id, "") === "1";
+    return `
+    <div class="proto-ribbon">${P.t("proto")}</div>
+    <header class="site-header"><div class="wrap bar">
+      <button class="icon-btn menu-toggle" data-act="menu" aria-label="${P.t("menu")}">${icon("menu")}</button>
+      <a class="brand" href="home.html" aria-label="${P.L(D.platformFull)}"><span class="mark">${P.L(D.journalist.initials)}</span><span><span class="name">${P.L(D.platform)}</span><span class="tagline">${P.L(D.platformBy)}</span></span></a>
+      <nav class="main-nav" aria-label="main">${nav.map(([p, k]) => `<a href="${p}.html" ${p === page ? 'aria-current="page"' : ""}>${P.t(k)}</a>`).join("")}</nav>
+      <a class="icon-btn" href="search.html" aria-label="${P.t("search")}">${icon("search")}</a>
+      <button class="icon-btn" data-act="theme" aria-label="${P.t("dark")}">${icon(isDark ? "sun" : "moon")}</button>
+      <button class="lang-btn" data-act="lang" lang="${P.other()}">${P.t("switchLang")}</button>
+    </div></header>
+    ${dismissed || page === "live" ? "" : `<div class="breaking-banner" role="region" aria-label="${P.t("breaking")}"><div class="wrap">
+      <b>${P.t("breaking")}</b><a href="article.html#${b.slug}">${P.esc(P.L(b.t))}</a><span class="ago">${P.t("minAgo", b.minutesAgo)}</span>
+      <button class="icon-btn" data-act="dismiss" aria-label="${P.t("dismiss")}">${icon("x")}</button></div></div>`}`;
+  }
+
+  function publicFooter() {
+    return `<footer class="site-footer"><div class="wrap cols">
+      <div class="stack"><a class="brand" href="home.html" style="padding:0"><span class="mark">${P.L(D.journalist.initials)}</span><span class="name" style="color:var(--ink)">${P.L(D.platformFull)}</span></a>
+        <p class="statement">${P.t("statement")}</p><p class="muted small">© 2026 · ${P.t("sample")}</p></div>
+      <div><a href="about.html">${P.t("about")}</a><a href="#">${P.t("editorial")}</a><a href="#">${P.t("correctionsPolicy")}</a><a href="#">${P.t("corrections")}</a></div>
+      <div><a href="#">${P.t("privacy")}</a><a href="#">${P.t("contact")}</a><a href="#">${P.t("advertise")}</a><a href="credits.html">${P.lang === "ar" ? "حقوق الصور" : "Photo credits"}</a><a href="#">${P.t("rss")}</a></div>
+    </div></footer>`;
+  }
+
+  function drawer() {
+    const b = document.createElement("div"); b.className = "drawer";
+    b.innerHTML = `<div class="panel" role="dialog" aria-modal="true">
+      <button class="icon-btn" data-close aria-label="${P.t("close")}">${icon("x")}</button>
+      <a href="home.html">${P.t("home")}</a><a href="brief.html">${P.t("brief")}</a><a href="files.html">${P.t("files")}</a><a href="opinion.html">${P.t("opinion")}</a>
+      <div class="sub">${P.t("sections")}</div>${D.sections.map(s => `<a href="opinion.html#${s.slug}">${P.L(s.name)}</a>`).join("")}
+      <div class="sub">·</div><a href="about.html">${P.t("about")}</a><a href="search.html">${P.t("search")}</a></div>`;
+    b.addEventListener("click", e => { if (e.target === b || e.target.closest("[data-close]")) b.remove(); });
+    document.body.appendChild(b);
+  }
+
+  function consentBar() {
+    if (store.get("consent", "")) return "";
+    return `<div class="consent" role="region" aria-label="cookies"><p>${P.t("consent")}</p>
+      <button class="btn sm" data-act="consent-no">${P.t("decline")}</button><button class="btn sm" data-act="consent-yes">${P.t("accept")}</button></div>`;
+  }
+
+  /* ---------------- ADMIN SHELL ---------------- */
+  const ADMIN_NAV = [
+    { grp: "analytics", items: [["admin", "overview", "chart"], ["admin-report", "report", "eye"], ["admin-ai", "aiVis", "ai"]] },
+    { grp: "content", items: [["admin-articles", "articles", "doc"], ["admin-editor", "newArticle", "plus"], ["admin-longread", "longEditor", "text"], ["admin-quick", "quick", "bolt"]] }
+  ];
+  function adminSide(page) {
+    return `<aside class="side"><a class="brand" href="admin.html" style="padding:4px 8px 12px;color:var(--ink)"><span class="mark">${P.L(D.journalist.initials)}</span><span class="name">${P.t("dashboard")}</span></a>
+      ${ADMIN_NAV.map(g => `<div class="grp">${P.t(g.grp)}</div>${g.items.map(([p, k, ic]) => `<a href="${p}.html" ${p === page ? 'aria-current="page"' : ""}>${icon(ic)}${P.t(k)}</a>`).join("")}`).join("")}
+      <div class="grp">·</div><a href="#">${icon("gear")}${P.t("settings")}</a><a href="home.html">${icon("home")}${P.t("viewSite")}</a></aside>`;
+  }
+  function adminBottom(page) {
+    const items = [["admin", "overview", "chart"], ["admin-articles", "articles", "doc"], ["admin-quick", "quick", "bolt"], ["admin-editor", "newArticle", "plus"], ["admin-ai", "aiVis", "ai"]];
+    return `<nav class="bottom-nav" aria-label="dashboard">${items.map(([p, k, ic]) => `<a href="${p}.html" class="${p === "admin-quick" ? "hot" : ""}" ${p === page ? 'aria-current="page"' : ""}>${icon(ic)}<span>${P.t(k)}</span></a>`).join("")}</nav>`;
+  }
+
+  function protoMap() {
+    const pub = [["home", "home"], ["article", "articles"], ["longread", "longRead"], ["brief", "brief"], ["files", "files"], ["file", "files"], ["live", "live"], ["search", "search"], ["opinion", "opinion"], ["about", "about"], ["press", "press"], ["credits", "credits"]];
+    const adm = [["admin", "overview"], ["admin-report", "report"], ["admin-ai", "aiVis"], ["admin-articles", "articles"], ["admin-editor", "newArticle"], ["admin-longread", "longEditor"], ["admin-quick", "quick"]];
+    const names = { article: P.lang === "ar" ? "صفحة مقال" : "Article page", file: P.lang === "ar" ? "صفحة ملف" : "Story file page" };
+    P.modal(`<div class="row" style="justify-content:space-between"><h2>${P.t("protoMap")}</h2><button class="icon-btn" data-close aria-label="${P.t("close")}">${icon("x")}</button></div>
+      <div class="proto-map stack"><strong>${P.t("public")}</strong><div class="grid">${pub.map(([p, k]) => `<a href="${p}.html"><span>${names[p] || P.t(k)}</span><span class="muted small">${p}.html</span></a>`).join("")}</div>
+      <strong>${P.t("dashboard")}</strong><div class="grid">${adm.map(([p, k]) => `<a href="${p}.html"><span>${P.t(k)}</span><span class="muted small">${p}.html</span></a>`).join("")}</div></div>`);
+  }
+
+  let current = null;
+  P.rerender = () => current && current();
+
+  P.page = function ({ kind, page, title, render, after, hashRoute = true }) {
+    current = function () {
+      applyDocLang();
+      document.title = (typeof title === "function" ? title() : title) + " · " + P.L(D.platformFull);
+      const root = document.getElementById("app");
+      if (kind === "admin") {
+        root.innerHTML = `<div class="proto-ribbon">${P.t("proto")}</div><div class="admin">${adminSide(page)}<div style="min-width:0">
+          <header class="topbar"><div class="bar"><h1>${typeof title === "function" ? title() : title}</h1>
+          <button class="icon-btn" data-act="theme" aria-label="${P.t("dark")}">${icon("moon")}</button>
+          <button class="lang-btn" data-act="lang">${P.t("switchLang")}</button></div></header>
+          <main class="admin-main" id="main">${render()}</main></div></div>${adminBottom(page)}
+          <button class="proto-fab" data-act="map">${P.t("protoMap")}</button>`;
+      } else {
+        root.innerHTML = `${publicHeader(page)}<main class="site" id="main">${render()}</main>${publicFooter()}${consentBar()}
+          <button class="proto-fab" data-act="map">${P.t("protoMap")}</button>`;
+      }
+      after && after();
+    };
+    document.addEventListener("click", e => {
+      const a = e.target.closest("[data-act]"); if (!a) return;
+      const act = a.dataset.act;
+      if (act === "lang") { store.set("lang", P.other()); P.rerender(); window.scrollTo(0, 0); }
+      if (act === "theme") toggleTheme();
+      if (act === "menu") drawer();
+      if (act === "map") protoMap();
+      if (act === "dismiss") { store.set("dismiss-" + D.breaking.id, "1"); P.rerender(); }
+      if (act === "consent-yes" || act === "consent-no") { store.set("consent", act === "consent-yes" ? "yes" : "no"); a.closest(".consent").remove(); }
+    });
+    if (hashRoute) window.addEventListener("hashchange", () => { P.rerender(); window.scrollTo(0, 0); });
+    current();
+  };
+})();

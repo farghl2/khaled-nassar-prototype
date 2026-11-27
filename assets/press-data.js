@@ -1,0 +1,31 @@
+/* Real recent Kuwaiti news, verified on the source pages on 2026-11-27.
+   Headlines and summaries are paraphrased; each links to the original. Not written by the journalist. */
+window.PRESS = [
+  { source: "Kuwait Times", url: "https://kuwaittimes.com/article/54482/kuwait/kuwaits-foreign-ministry-summons-iranian-envoy-hands-him-protest-note-over-continued-iranian-attacks/", date: "2026-11-27", topic: "politics",
+    h: { ar: "الخارجية تستدعي السفير الإيراني وتسلّمه مذكرة احتجاج", en: "Foreign Ministry summons Iranian ambassador over attacks" },
+    s: { ar: "استدعت وزارة الخارجية السفير الإيراني يوم الجمعة وسلّمته مذكرة احتجاج على استمرار الهجمات الإيرانية على الكويت، بعد هجوم بطائرة مسيّرة استهدف موقعاً حيوياً وأودى بحياة مواطنَين إيطاليَين.", en: "On Friday, the Foreign Ministry summoned Iran's ambassador and gave him a protest note over continued Iranian attacks on Kuwait, after a drone strike on a vital site killed two Italian nationals." } },
+  { source: "Kuwait Times", url: "https://kuwaittimes.com/article/54481/kuwait/gulf-road-partially-closed-saturday-for-gulf-bank-marathon/", date: "2026-11-27", topic: "infrastructure",
+    h: { ar: "إغلاق جزئي لشارع الخليج السبت بسبب الماراثون", en: "Gulf Road partly closed Saturday for marathon" },
+    s: { ar: "أعلنت الإدارة العامة للمرور إغلاقات كلية وجزئية على شارع الخليج من منتصف الليل حتى الظهر يوم السبت لإقامة ماراثون بنك الخليج، ودعت السائقين إلى استخدام طرق بديلة.", en: "The General Traffic Department announced full and partial closures on Gulf Road from midnight to noon on Saturday for the Gulf Bank Marathon, and urged drivers to use other roads." } },
+  { source: "Kuwait Times (KUNA)", url: "https://kuwaittimes.com/article/54463/kuwait/pm-receives-airbus-intl-chief/", date: "2026-11-26", topic: "economy",
+    h: { ar: "رئيس الوزراء يبحث مع إيرباص توسيع الشراكة في الطيران", en: "Prime Minister discusses wider aviation partnership with Airbus" },
+    s: { ar: "استقبل رئيس مجلس الوزراء في قصر بيان رئيس إيرباص الدولية، وبحث الجانبان تعزيز التعاون في مجالات الطيران والملاحة الجوية وتقنيات الفضاء.", en: "At Bayan Palace, the prime minister received the president of Airbus International, and the two sides discussed closer cooperation in aviation, air navigation and aerospace technology." } },
+  { source: "Kuwait Times", url: "https://kuwaittimes.com/article/54464/kuwait/pm-reviews-dhaman-project/", date: "2026-11-26", topic: "society",
+    h: { ar: "رئيس الوزراء يوجّه بتسريع مشروع مستشفيات ضمان", en: "Prime Minister orders faster work on Dhaman hospitals" },
+    s: { ar: "ترأس رئيس مجلس الوزراء اجتماعاً في قصر بيان لمتابعة مشروع مستشفيات ومراكز ضمان الصحية، ووجّه الجهات المعنية بتسريع العمل وفق أعلى المعايير.", en: "The prime minister chaired a meeting at Bayan Palace on the Dhaman health-assurance hospitals and clinics project, and told the agencies involved to speed up work." } },
+  { source: "Kuwait Times", url: "https://kuwaittimes.com/article/54375/kuwait/moi-campaign-in-khaitan-targets-encroachment-on-state-property/", date: "2026-11-26", topic: "infrastructure",
+    h: { ar: "حملة في خيطان لإزالة التعديات على أملاك الدولة", en: "Khaitan campaign targets encroachment on state land" },
+    s: { ar: "أسفرت حملة مشتركة استمرت يومين في خيطان عن 1340 إجراءً بحق مخالفات البناء والتعدي على أملاك الدولة، وقال وزير الداخلية إن الحملات ستشمل جميع المحافظات.", en: "A two-day joint campaign in Khaitan resulted in 1,340 enforcement actions against building violations and encroachment on state property; the interior minister said campaigns will reach every governorate." } },
+  { source: "Kuwait Times", url: "https://kuwaittimes.com/article/53873/kuwait/cabinet-reviews-gccs-military-command-plan-in-kuwait-condemns-regional-attacks/", date: "2026-11-17", topic: "gulf",
+    h: { ar: "مجلس الوزراء يبحث إنشاء قيادة عسكرية خليجية متقدمة في الكويت", en: "Cabinet reviews plan for forward GCC military command in Kuwait" },
+    s: { ar: "اطّلع مجلس الوزراء على موافقة وزراء الدفاع الخليجيين على إنشاء قيادة متقدمة للقيادة العسكرية الموحدة في الكويت، وأدان الهجمات على البحرين والسعودية.", en: "The cabinet reviewed GCC defense ministers' approval of a forward command of the Unified Military Command in Kuwait, and condemned the attacks on Bahrain and Saudi Arabia." } },
+  { source: "Kuwait Times", url: "https://kuwaittimes.com/article/53604/sports/qadsia-crowned-kuwait-volleyball-premier-league-champions-after-beating-kuwait-club/", date: "2026-11-14", topic: "sports",
+    h: { ar: "القادسية بطلاً للدوري الممتاز للكرة الطائرة", en: "Qadsia win the volleyball Premier League" },
+    s: { ar: "توّج نادي القادسية بلقب الدوري الممتاز للكرة الطائرة لموسم 2025-2026 بعد فوزه على نادي الكويت 3-1 في المباراة النهائية.", en: "Qadsia won the 2025-2026 Volleyball Premier League title after beating Kuwait Club 3-1 in the final." } },
+  { source: "Al-Jarida", url: "https://www.aljarida.com/article/149665", date: "2026-11-05", topic: "housing",
+    h: { ar: "المالية: تمويل سكني مدعوم عبر البنوك بديلاً لقروض بنك الائتمان", en: "Finance Ministry: subsidized home loans through banks as an alternative to Credit Bank" },
+    s: { ar: "أوضحت وزارة المالية أن مرسوم قانون التمويل العقاري يتيح للمواطنين المستحقين الحصول على تمويل سكني مدعوم من البنوك المحلية بديلاً اختيارياً لقروض بنك الائتمان، بمدة سداد تصل إلى 25 عاماً.", en: "The Finance Ministry said the new mortgage decree-law lets eligible citizens take subsidized home financing from local banks as an optional alternative to Kuwait Credit Bank loans, repayable over up to 25 years." } },
+  { source: "Al-Jarida", url: "https://www.aljarida.com/article/149384", date: "2026-11-03", topic: "economy",
+    h: { ar: "صادرات النفط الكويتية ترتفع في أكتوبر", en: "Kuwait's oil exports rise in October" },
+    s: { ar: "ارتفع متوسط صادرات الكويت من النفط الخام في أكتوبر إلى نحو 880 ألف برميل يومياً مقارنة بسبتمبر، وفق بيانات أولية.", en: "Preliminary data show Kuwait's crude exports averaged about 880,000 barrels per day in October, up from September." } }
+];

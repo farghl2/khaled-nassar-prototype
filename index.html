@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>آخر الأخبار مع خالد نصار · نموذج أولي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Readex+Pro:wght@500;700&display=swap">
+<style>
+/* Cover page: one column of screen links grouped by area. */
+:root{--paper:#F5F7F6;--surface:#fff;--ink:#13212B;--muted:#56656F;--line:#DAE1E3;--brand:#0E6B5C;--brand-soft:#E2F0EC;--alert:#B3122E;--sand:#9A6A22;
+  --display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;--ui:"IBM Plex Sans Arabic",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0E161B;--surface:#152129;--ink:#E6EEF0;--muted:#9AABB4;--line:#273842;--brand:#4FBFA8;--brand-soft:#12302A;--alert:#FF6B80;--sand:#E2B064;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0E161B;--surface:#152129;--ink:#E6EEF0;--muted:#9AABB4;--line:#273842;--brand:#4FBFA8;--brand-soft:#12302A;--alert:#FF6B80;--sand:#E2B064;color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--ui);line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 60px}
+main{max-width:880px;margin-inline:auto;display:grid;gap:28px}
+h1,h2{font-family:var(--display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:clamp(1.7rem,5vw,2.4rem)}
+h2{font-size:1.1rem}
+p{margin:0}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.8rem;font-weight:700;color:var(--sand)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+a.screen{display:grid;gap:2px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-decoration:none;color:var(--ink);min-height:44px}
+a.screen:hover,a.screen:focus-visible{border-color:var(--brand);outline:none}
+a.screen b{font-family:var(--display);font-weight:500}
+a.screen span{font-size:.82rem;color:var(--muted)}
+a.screen.hot b{color:var(--alert)}
+.note{background:var(--brand-soft);border-radius:12px;padding:14px 16px;font-size:.9rem}
+.cols{display:grid;gap:8px}
+code{font-size:.85em}
+</style>
+</head>
+<body>
+<main dir="rtl" lang="ar">
+  <header style="display:grid;gap:10px">
+    <span class="eyebrow">نموذج أولي · Prototype · المحتوى تجريبي</span>
+    <h1>آخر الأخبار مع خالد نصار</h1>
+    <p class="muted">موقع عربي وإنجليزي، موبايل أولًا، مع لوحة تحكم وتحليلات. كل الشاشات تشتغل باللغتين (زر English / عربي فوق)، وبالوضع الليلي، وعلى أي مقاس.</p>
+  </header>
+  <section style="display:grid;gap:12px">
+    <h2>الموقع العام</h2>
+    <div class="grid">
+      <a class="screen" href="home.html"><b>الرئيسية</b><span>العاجل، الموجز، الأحدث، الملفات</span></a>
+      <a class="screen" href="article.html#media-law-what-changes"><b>صفحة مقال</b><span>شنو صار؟ · ليش يهمك؟ · رأيي · شلون عرفنا؟</span></a>
+      <a class="screen" href="longread.html"><b>تحقيق طويل</b><span>فصول، تقدّم، كمّل من وين وقفت، مصادر مرقّمة، وضع القراءة</span></a>
+      <a class="screen" href="article.html#oil-budget-analysis"><b>مقال بالعربي بس</b><span>جرّب تبدّل لـ English</span></a>
+      <a class="screen" href="brief.html"><b>موجز اليوم</b><span>مع النسخة الصوتية</span></a>
+      <a class="screen" href="file.html#media-law"><b>صفحة ملف</b><span>وين وصلنا؟ · أهم الأسئلة · التسلسل</span></a>
+      <a class="screen" href="files.html"><b>كل الملفات</b><span>النشطة والمغلقة</span></a>
+      <a class="screen hot" href="live.html"><b>تغطية حية</b><span>تحديثات جديدة كل 6 ثواني</span></a>
+      <a class="screen" href="search.html"><b>البحث</b><span>يفهم الهمزات والتاء المربوطة</span></a>
+      <a class="screen" href="opinion.html"><b>الرأي والأقسام</b><span>فلترة بالنوع</span></a>
+      <a class="screen" href="press.html"><b>من الصحافة الكويتية</b><span>9 عناوين حقيقية مع رابط للمصدر</span></a>
+      <a class="screen" href="credits.html"><b>حقوق الصور</b><span>صور حقيقية من Wikimedia Commons</span></a>
+      <a class="screen" href="about.html"><b>عن الصحفي</b><span>مع فورم التواصل</span></a>
+    </div>
+  </section>
+  <section style="display:grid;gap:12px">
+    <h2>لوحة التحكم</h2>
+    <div class="grid">
+      <a class="screen" href="admin.html"><b>نظرة عامة</b><span>مؤشرات، زيارات مع النشر، مصادر، خريطة حرارية</span></a>
+      <a class="screen" href="admin-report.html#media-law-what-changes"><b>تقرير مقال</b><span>أول 72 ساعة، عمق القراءة، المشاركات</span></a>
+      <a class="screen" href="admin-ai.html"><b>ظهور الذكاء الاصطناعي</b><span>زيارات، زواحف، استشهادات، robots.txt</span></a>
+      <a class="screen" href="admin-articles.html"><b>المقالات</b><span>فلاتر، ناقص ترجمة، ترتيب</span></a>
+      <a class="screen" href="admin-editor.html"><b>المحرر</b><span>slug إنجليزي، جاهزية AEO/GEO، قائمة الفحص، التوزيع</span></a>
+      <a class="screen" href="admin-longread.html"><b>محرر القراءة الطويلة</b><span>الفصول، روابط إنجليزية، بلوكات، السلسلة</span></a>
+      <a class="screen" href="admin-report.html#housing-wait-investigation"><b>تقرير تحقيق طويل</b><span>التسرّب حسب الفصل، طويل مقابل قصير</span></a>
+      <a class="screen hot" href="admin-quick.html"><b>عاجل سريع</b><span>نشر من الموبايل في أقل من دقيقة</span></a>
+    </div>
+  </section>
+  <div class="note cols">
+    <b>ملاحظات</b>
+    <span>مقالات الصحفي وأرقام التحليلات تجريبية. قسم «من الصحافة الكويتية» فيه أخبار حقيقية بصياغتنا ورابط للمصدر.</span>
+    <span>الصور حقيقية من Wikimedia Commons برخص مفتوحة (التفاصيل في «حقوق الصور»)، وصورة الصحفي من صاحب المنصة.</span>
+    <span>زر «خريطة النموذج» في كل شاشة يرجّعك لأي صفحة.</span>
+    <span>مبني على <code>docs/user-stories.md</code> و<code>docs/user-flows.md</code>.</span>
+  </div>
+</main>
+</body>
+</html>
