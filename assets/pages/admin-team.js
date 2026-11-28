@@ -19,26 +19,44 @@ const lbl = k => PL[k][P.lang === "ar" ? 0 : 1];
 const staff = [
   { id: "u1", name: { ar: "خالد نصار", en: "Khaled Nassar" }, email: "khaled@example.com", role: "owner", status: "active", last: "2026-11-28T09:12", tfa: true },
   { id: "u2", name: { ar: "ريم (مثال)", en: "Reem (example)" }, email: "reem@example.com", role: "editor", status: "active", last: "2026-11-27T22:40", tfa: true },
-  { id: "u3", name: { ar: "يوسف (مثال)", en: "Youssef (example)" }, email: "youssef@example.com", role: "writer", status: "invited", last: "", tfa: false, until: "2027-02-28" },
+  { id: "u3", name: { ar: "يوسف (مثال)", en: "Youssef (example)" }, email: "youssef@example.com", role: "writer", status: "active", last: "", tfa: false, until: "2027-02-28", mustChange: true },
   { id: "u4", name: { ar: "نوف (مثال)", en: "Nouf (example)" }, email: "nouf@example.com", role: "social", status: "suspended", last: "2026-11-10T13:05", tfa: true }
 ];
-const S = { tab: "team", role: "editor", draft: null, sel: null, confirm: null, invite: false, inv: { email: "", role: "writer", until: "" }, err: false, pending: null };
-const statusPill = s => `<span class="pill ${s === "active" ? "ok" : s === "invited" ? "brand" : "warn"}">${{ active: tx("نشط", "Active"), invited: tx("مدعو", "Invited"), suspended: tx("موقوف", "Suspended") }[s]}</span>`;
+const S = { tab: "team", role: "editor", draft: null, sel: null, confirm: null, add: false, inv: { name: "", email: "", pw: "", show: false, role: "writer", until: "", mustChange: true }, err: false, pending: null, reset: null };
+const genPw = () => { const c = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%"; const a = new Uint32Array(14); crypto.getRandomValues(a); return [...a].map(n => c[n % c.length]).join(""); };
+const strength = pw => { let n = 0; if (pw.length >= 10) n++; if (pw.length >= 14) n++; if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) n++; if (/\d/.test(pw)) n++; if (/[^A-Za-z0-9]/.test(pw)) n++; return Math.min(4, n); };
+const statusPill = s => `<span class="pill ${s === "active" ? "ok" : "warn"}">${{ active: tx("نشط", "Active"), suspended: tx("موقوف", "Suspended"), expired: tx("انتهت صلاحيته", "Expired") }[s]}</span>`;
 
 function teamTab() {
-  return `<div class="row" style="justify-content:space-between"><span class="small muted">${tx(`${staff.length} أشخاص`, `${staff.length} people`)}</span><button class="btn sm primary" data-invite>${P.icon("plus")} ${tx("ادعُ عضو", "Invite someone")}</button></div>
-    ${S.invite ? `<section class="fcard"><div class="fhead">${tx("دعوة عضو جديد", "Invite a new member")}</div><div class="fbody">
-      <div class="field ${S.err && !/^\S+@\S+\.\S+$/.test(S.inv.email) ? "has-err" : ""}"><div class="lab"><label for="iv-e" class="req">${tx("الإيميل", "Email")}</label></div><input class="input ltr" id="iv-e" dir="ltr" value="${P.esc(S.inv.email)}" placeholder="name@example.com">${S.err && !/^\S+@\S+\.\S+$/.test(S.inv.email) ? `<span class="err">⚠ ${tx("إيميل غير صحيح", "Not a valid email")}</span>` : ""}</div>
-      <div class="field"><span class="lab"><label class="req">${tx("الدور", "Role")}</label></span><div class="chips pick">${Object.entries(P.ROLES).filter(([k]) => k !== "owner").map(([k, r]) => `<button type="button" class="chip" data-iv-role="${k}" aria-pressed="${S.inv.role === k}">${P.esc(P.L(r.name))}</button>`).join("")}</div>
-        <span class="hint">${roleDesc(S.inv.role)}</span></div>
-      <div class="field"><div class="lab"><label for="iv-u">${tx("تنتهي الصلاحية في", "Access ends on")} <span class="opt">${tx("(اختياري)", "(optional)")}</span></label></div><input class="input" id="iv-u" type="date" value="${S.inv.until}" style="max-width:220px"><span class="hint">${tx("للموظف المؤقت. الدعوة صالحة 7 أيام، والعضو لازم يفعّل التحقق بخطوتين.", "For temporary staff. The invite is valid for 7 days; 2FA is required.")}</span></div>
-      <div class="row"><button class="btn primary" data-send-invite>${tx("أرسل الدعوة", "Send invite")}</button><button class="btn" data-cancel-invite>${tx("إلغاء", "Cancel")}</button></div></div></section>` : ""}
+  const v = S.inv, st = strength(v.pw), dup = staff.some(u => u.email.toLowerCase() === v.email.trim().toLowerCase());
+  const eErr = S.err && (!/^\S+@\S+\.\S+$/.test(v.email) ? tx("إيميل غير صحيح", "Not a valid email") : dup ? tx("هذا الإيميل له حساب من قبل", "This email already has an account") : "");
+  const nErr = S.err && !v.name.trim() && tx("اكتب الاسم", "Enter the name"), pErr = S.err && v.pw.length < 10 && tx("كلمة السر لازم 10 حروف على الأقل", "Password must be at least 10 characters");
+  return `<div class="row" style="justify-content:space-between"><span class="small muted">${tx(`${staff.length} أشخاص`, `${staff.length} people`)}</span><button class="btn sm primary" data-add>${P.icon("plus")} ${tx("أضف عضو", "Add member")}</button></div>
+    <p class="press-note">${tx("السوبر أدمن هو اللي يعمل حساب كل عضو بإيميل وكلمة سر، ويسلّمها له بنفسه. المنصة ما ترسل كلمات سر بالإيميل.", "The super admin creates each member's account with an email and password and hands it over directly. The platform never emails passwords.")}</p>
+    ${S.add ? `<section class="fcard"><div class="fhead">${tx("حساب عضو جديد", "New member account")}</div><div class="fbody">
+      <div class="field ${nErr ? "has-err" : ""}"><div class="lab"><label for="ad-n" class="req">${tx("الاسم", "Name")}</label></div><input class="input" id="ad-n" value="${P.esc(v.name)}" dir="auto" autocomplete="off">${nErr ? `<span class="err">⚠ ${nErr}</span>` : ""}</div>
+      <div class="field ${eErr ? "has-err" : ""}"><div class="lab"><label for="ad-e" class="req">${tx("الإيميل", "Email")}</label></div><input class="input ltr" id="ad-e" type="email" dir="ltr" value="${P.esc(v.email)}" placeholder="name@example.com" autocomplete="off">${eErr ? `<span class="err">⚠ ${eErr}</span>` : `<span class="hint">${tx("هذا اللي يدخل فيه العضو.", "This is what the member signs in with.")}</span>`}</div>
+      <div class="field ${pErr ? "has-err" : ""}"><div class="lab"><label for="ad-p" class="req">${tx("كلمة السر", "Password")}</label><span class="counter ${v.pw.length >= 10 ? "ok" : ""}">${v.pw.length} / 10+</span></div>
+        <div class="row" style="flex-wrap:nowrap"><input class="input ltr" id="ad-p" type="${v.show ? "text" : "password"}" dir="ltr" value="${P.esc(v.pw)}" autocomplete="new-password" style="flex:1">
+          <button type="button" class="btn sm" data-pw-show aria-label="${tx("أظهر كلمة السر", "Show password")}">${v.show ? tx("أخفِ", "Hide") : tx("أظهر", "Show")}</button></div>
+        <div class="meter" aria-hidden="true"><i style="width:${st * 25}%;background:${["var(--alert)", "var(--alert)", "var(--warn)", "var(--brand)", "var(--ok)"][st]}"></i></div>
+        <div class="row"><span class="small muted" style="margin-inline-end:auto">${[tx("ضعيفة جدًا", "Very weak"), tx("ضعيفة", "Weak"), tx("متوسطة", "Fair"), tx("قوية", "Strong"), tx("قوية جدًا", "Very strong")][st]}</span>
+          <button type="button" class="btn sm" data-pw-gen>${tx("ولّد كلمة سر قوية", "Generate strong password")}</button><button type="button" class="btn sm" data-pw-copy ${v.pw ? "" : "disabled"}>${P.t("copy")}</button></div>
+        ${pErr ? `<span class="err">⚠ ${pErr}</span>` : `<span class="hint">${tx("سلّمها للعضو بنفسك. ما تقدر تشوفها مرة ثانية بعد الحفظ، تقدر بس تغيّرها.", "Hand it over yourself. You can't see it again after saving, only reset it.")}</span>`}</div>
+      <label class="row"><input type="checkbox" data-must ${v.mustChange ? "checked" : ""}> ${tx("لازم يغيّر كلمة السر أول ما يدخل", "Must change password at first sign-in")}</label>
+      <div class="field"><span class="lab"><label class="req">${tx("الدور", "Role")}</label></span><div class="chips pick">${Object.entries(P.ROLES).filter(([k]) => k !== "owner").map(([k, r]) => `<button type="button" class="chip" data-iv-role="${k}" aria-pressed="${v.role === k}">${P.esc(P.L(r.name))}</button>`).join("")}</div>
+        <span class="hint">${roleDesc(v.role)}</span></div>
+      <div class="field"><div class="lab"><label for="iv-u">${tx("تنتهي الصلاحية في", "Access ends on")} <span class="opt">${tx("(اختياري)", "(optional)")}</span></label></div><input class="input" id="iv-u" type="date" value="${v.until}" style="max-width:220px"><span class="hint">${tx("للموظف المؤقت. أول دخول لازم يفعّل التحقق بخطوتين.", "For temporary staff. 2FA setup is required at first sign-in.")}</span></div>
+      <div class="row"><button class="btn primary" data-create>${tx("أنشئ الحساب", "Create account")}</button><button class="btn" data-cancel-add>${tx("إلغاء", "Cancel")}</button></div></div></section>` : ""}
+    ${S.reset ? `<div class="blk correction" style="margin:0"><b>${tx("كلمة سر جديدة لـ", "New password for")} ${P.esc(P.L(staff.find(u => u.id === S.reset.id).name))}</b><div class="slug-preview" dir="ltr">${P.esc(S.reset.pw)}</div><span class="small">${tx("انسخها وسلّمها له. طلع من كل الأجهزة، ولازم يغيّرها أول ما يدخل.", "Copy it and hand it over. They're signed out everywhere and must change it at next sign-in.")}</span><div class="row"><button class="btn sm primary" data-reset-copy>${P.t("copy")}</button><button class="btn sm" data-reset-done>${tx("تمام", "Done")}</button></div></div>` : ""}
     <div class="stack" style="gap:8px">${staff.map(u => `<div class="panel" style="gap:8px">
       <div class="row" style="justify-content:space-between"><div class="stack" style="gap:2px"><b>${P.esc(P.L(u.name))}</b><span class="small muted" dir="ltr" style="text-align:start">${u.email}</span></div>${statusPill(u.status)}</div>
-      <div class="row small muted">${u.last ? tx("آخر دخول ", "Last sign-in ") + P.fmtDate(u.last, true) : tx("ما دخل بعد", "Not signed in yet")} · ${u.tfa ? "2FA ✓" : "2FA —"}${u.until ? " · " + tx("حتى ", "until ") + P.fmtDate(u.until) : ""}</div>
+      <div class="row small muted">${u.last ? tx("آخر دخول ", "Last sign-in ") + P.fmtDate(u.last, true) : tx("ما دخل بعد", "Not signed in yet")} · ${u.tfa ? "2FA ✓" : "2FA —"}${u.until ? " · " + tx("حتى ", "until ") + P.fmtDate(u.until) : ""}${u.mustChange ? " · " + tx("لازم يغيّر كلمة السر", "Must change password") : ""}</div>
       ${u.role === "owner" ? `<span class="pill brand" style="justify-self:start">${P.esc(P.L(P.ROLES.owner.name))}</span>` : `<div class="row">
         <select class="input" data-u-role="${u.id}" style="width:auto" aria-label="${tx("الدور", "Role")}">${Object.entries(P.ROLES).filter(([k]) => k !== "owner").map(([k, r]) => `<option value="${k}" ${u.role === k ? "selected" : ""}>${P.esc(P.L(r.name))}</option>`).join("")}</select>
         <button class="btn sm" data-u-act="profile:${u.id}">${tx("النشاط", "Activity")}</button>
+        <button class="btn sm" data-u-act="resetpw:${u.id}">${tx("غيّر كلمة السر", "Reset password")}</button>
+        <button class="btn sm" data-u-act="reset2fa:${u.id}">${tx("أعد ضبط 2FA", "Reset 2FA")}</button>
         <button class="btn sm" data-u-act="${u.status === "suspended" ? "resume" : "suspend"}:${u.id}">${u.status === "suspended" ? tx("رجّع الحساب", "Reactivate") : tx("أوقف", "Suspend")}</button>
         <button class="btn sm ghost" style="color:var(--alert)" data-u-act="remove:${u.id}">${tx("احذف", "Remove")}</button></div>
         ${S.confirm === u.id ? `<div class="blk correction" style="margin:0"><b>${tx("تحذف هذا العضو؟", "Remove this member?")}</b><span>${tx("مقالاته تظل باسمه.", "Their articles stay under their name.")}</span><div class="row"><button class="btn sm danger" data-rm-yes="${u.id}">${tx("احذف", "Remove")}</button><button class="btn sm" data-rm-no>${tx("لا", "No")}</button></div></div>` : ""}
@@ -73,24 +91,36 @@ P.page({
   kind: "admin", page: "admin-team", title: () => P.t("team"),
   render() {
     return `<div class="seg" role="tablist">${[["team", tx("الفريق", "Team")], ["roles", tx("الأدوار والصلاحيات", "Roles and permissions")]].map(([k, l]) => `<button role="tab" data-tab="${k}" aria-pressed="${S.tab === k}">${l}</button>`).join("")}</div>
-      <p class="press-note">${tx("جرّب «اعرض كـ» فوق عشان تشوف لوحة التحكم بعين كل دور: القائمة تتغير، والصفحات اللي ما يقدر يدخلها تقول له إنه ما عنده صلاحية.", "Try “View as” at the top to see the dashboard through each role: the menu changes, and pages they can't open say so.")}</p>
+      <p class="press-note">${tx("السوبر أدمن يعمل حسابات الفريق بنفسه. جرّب «اعرض كـ» فوق عشان تشوف لوحة التحكم بعين كل دور: القائمة تتغير، والصفحات اللي ما يقدر يدخلها تقول له إنه ما عنده صلاحية.", "The super admin creates team accounts. Try “View as” at the top to see the dashboard through each role: the menu changes, and pages they can't open say so.")}</p>
       ${S.tab === "team" ? teamTab() : rolesTab()}`;
   },
   after() {
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; P.rerender(); });
     // team
-    document.querySelector("[data-invite]")?.addEventListener("click", () => { S.invite = true; S.err = false; P.rerender(); document.getElementById("iv-e")?.focus(); });
-    document.querySelector("[data-cancel-invite]")?.addEventListener("click", () => { S.invite = false; P.rerender(); });
-    const ie = document.getElementById("iv-e"); if (ie) ie.oninput = () => S.inv.email = ie.value;
+    const rr = () => { const ae = document.activeElement, id = ae && ae.id, pos = ae && ae.selectionStart; P.rerender(); if (id) { const n = document.getElementById(id); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } } };
+    document.querySelector("[data-add]")?.addEventListener("click", () => { S.add = true; S.err = false; P.rerender(); document.getElementById("ad-n")?.focus(); });
+    document.querySelector("[data-cancel-add]")?.addEventListener("click", () => { S.add = false; S.inv = { name: "", email: "", pw: "", show: false, role: "writer", until: "", mustChange: true }; P.rerender(); });
+    [["ad-n", "name"], ["ad-e", "email"], ["ad-p", "pw"]].forEach(([id, k]) => { const el = document.getElementById(id); if (el) el.oninput = () => { S.inv[k] = el.value; rr(); }; });
     const iu = document.getElementById("iv-u"); if (iu) iu.onchange = () => S.inv.until = iu.value;
+    document.querySelector("[data-pw-show]")?.addEventListener("click", () => { S.inv.show = !S.inv.show; P.rerender(); });
+    document.querySelector("[data-pw-gen]")?.addEventListener("click", () => { S.inv.pw = genPw(); S.inv.show = true; P.rerender(); });
+    document.querySelector("[data-pw-copy]")?.addEventListener("click", () => { navigator.clipboard?.writeText(S.inv.pw).catch(() => { }); P.toast(P.t("copied")); });
+    document.querySelector("[data-must]")?.addEventListener("change", e => S.inv.mustChange = e.target.checked);
     document.querySelectorAll("[data-iv-role]").forEach(b => b.onclick = () => { S.inv.role = b.dataset.ivRole; P.rerender(); });
-    document.querySelector("[data-send-invite]")?.addEventListener("click", () => { if (!/^\S+@\S+\.\S+$/.test(S.inv.email)) { S.err = true; P.rerender(); document.getElementById("iv-e")?.focus(); return; }
-      staff.push({ id: "u" + Date.now(), name: { ar: S.inv.email.split("@")[0], en: S.inv.email.split("@")[0] }, email: S.inv.email, role: S.inv.role, status: "invited", last: "", tfa: false, until: S.inv.until });
-      S.invite = false; S.inv = { email: "", role: "writer", until: "" }; P.rerender(); P.toast(tx("انرسلت الدعوة · صالحة 7 أيام", "Invite sent · valid for 7 days")); });
+    document.querySelector("[data-create]")?.addEventListener("click", () => { const v = S.inv, dup = staff.some(u => u.email.toLowerCase() === v.email.trim().toLowerCase());
+      const bad = !v.name.trim() ? "ad-n" : (!/^\S+@\S+\.\S+$/.test(v.email) || dup) ? "ad-e" : v.pw.length < 10 ? "ad-p" : null;
+      if (bad) { S.err = true; P.rerender(); document.getElementById(bad)?.focus(); return; }
+      staff.push({ id: "u" + Date.now(), name: { ar: v.name.trim(), en: v.name.trim() }, email: v.email.trim(), role: v.role, status: "active", last: "", tfa: false, until: v.until, mustChange: v.mustChange });
+      S.add = false; S.err = false; S.inv = { name: "", email: "", pw: "", show: false, role: "writer", until: "", mustChange: true }; P.rerender();
+      P.toast(tx("انعمل الحساب · سلّم الإيميل وكلمة السر للعضو", "Account created · hand the email and password to the member")); });
+    document.querySelector("[data-reset-copy]")?.addEventListener("click", () => { navigator.clipboard?.writeText(S.reset.pw).catch(() => { }); P.toast(P.t("copied")); });
+    document.querySelector("[data-reset-done]")?.addEventListener("click", () => { S.reset = null; P.rerender(); });
     document.querySelectorAll("[data-u-role]").forEach(s => s.onchange = () => { staff.find(u => u.id === s.dataset.uRole).role = s.value; P.rerender(); P.toast(tx("تغيّر الدور وتطبّق فورًا", "Role changed and applied at once")); });
     document.querySelectorAll("[data-u-act]").forEach(b => b.onclick = () => { const [a, id] = b.dataset.uAct.split(":"), u = staff.find(x => x.id === id);
       if (a === "suspend") { u.status = "suspended"; P.toast(tx("انوقف الحساب وطلع من كل الأجهزة", "Suspended and signed out everywhere")); }
       if (a === "resume") u.status = "active";
+      if (a === "resetpw") { S.reset = { id, pw: genPw() }; u.mustChange = true; }
+      if (a === "reset2fa") { u.tfa = false; P.toast(tx("بيضبط التحقق بخطوتين من جديد أول ما يدخل", "They'll set up 2FA again at next sign-in")); }
       if (a === "remove") S.confirm = id;
       if (a === "profile") S.sel = S.sel === id ? null : id;
       P.rerender(); });

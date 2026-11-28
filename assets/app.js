@@ -180,7 +180,7 @@
   };
   const ALL = Object.values(PERMS).flat();
   const ROLES_DEFAULT = {
-    owner: { name: { ar: "صاحب المنصة", en: "Owner" }, perms: ALL, fixed: true },
+    owner: { name: { ar: "سوبر أدمن", en: "Super admin" }, perms: ALL, fixed: true },
     editor: { name: { ar: "محرر", en: "Editor" }, perms: [...PERMS.content, ...PERMS.audience, "analytics"] },
     writer: { name: { ar: "كاتب", en: "Writer" }, perms: ["draft", "editOwn", "media"] },
     social: { name: { ar: "سوشيال ميديا", en: "Social media" }, perms: ["analytics"] },
