@@ -139,7 +139,7 @@ P.page({
         <span class="save-state"><i></i>${A.saved}</span>
         <button type="button" class="btn sm" id="preview">${P.icon("eye")} <span class="hide-sm">${tx("معاينة", "Preview")}</span></button>
         <button type="button" class="btn sm" id="draft">${tx("حفظ", "Save")}</button>
-        <button type="button" class="btn sm primary" id="publish">${tx("نشر", "Publish")}${missing ? ` <span class="pill" style="background:rgba(255,255,255,.25);color:inherit;padding:0 7px">${missing}</span>` : ""}</button></div>
+        <button type="button" class="btn sm primary" id="publish">${P.can("publish") ? tx("نشر", "Publish") : tx("أرسل للمراجعة", "Submit for review")}${missing ? ` <span class="pill" style="background:rgba(255,255,255,.25);color:inherit;padding:0 7px">${missing}</span>` : ""}</button></div>
       <div class="seg ed-tabs" role="tablist">${[["write", tx("الكتابة", "Write")], ["settings", tx("الإعدادات", "Settings")], ["seo", "SEO"]].map(([k, l]) => `<button role="tab" data-tab-btn="${k}" aria-pressed="${A.tab === k}">${l}${k === "settings" && missing ? ` <span class="pill warn" style="padding:0 6px">${missing}</span>` : ""}</button>`).join("")}</div>
       <div class="ed-grid">
         <div class="ed-pane" data-hidden="${A.tab !== "write"}">${writePane()}${wide() ? seoPane() : ""}</div>
@@ -175,6 +175,7 @@ P.page({
     document.getElementById("preview").onclick = previewModal;
     document.getElementById("publish").onclick = () => { const miss = checks().filter(x => !x.ok);
       if (miss.length) { A.showErr = true; P.rerender(); P.toast(tx(`ناقص ${miss.length} قبل النشر`, `${miss.length} missing before publishing`)); goTo(miss[0].id, miss[0].tab); return; }
+      if (!P.can("publish")) { P.toast(tx("انرسل للمراجعة · المحررين وصلهم تنبيه", "Submitted for review · editors notified")); return; }
       publishFlow(); };
   }
 });

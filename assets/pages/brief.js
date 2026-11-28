@@ -15,6 +15,7 @@ P.page({
         ${it.take ? `<div class="blk take" style="margin:0;padding:10px 14px"><b style="color:var(--sand)">${P.t("take")}</b><p>${P.esc(P.L(it.take))}</p></div>` : ""}
         ${a && P.inLang(a) ? `<a class="btn sm" href="article.html#${a.slug}" style="justify-self:start">${P.lang === "ar" ? "كمّل القراءة" : "Keep reading"} ${P.icon("arrow", "flip")}</a>` : ""}
       </section>`; }).join("")}
+      ${P.ad("brief")}
       <div class="wa-cta"><h3>${P.t("waTitle")}</h3><p>${P.t("waText")}</p><a class="btn" href="#">${P.icon("wa")} ${P.t("waBtn")}</a></div>
       <section class="stack"><h2 style="font-size:1.1rem">${P.lang === "ar" ? "موجزات سابقة" : "Previous briefs"}</h2>
         <div class="card-list">${archive.map(d => `<a class="a-row" style="grid-template-columns:1fr auto" href="#"><div><h3>${P.t("brief")} · ${P.fmtDate(d)}</h3></div><span class="muted">${P.icon("arrow", "flip")}</span></a>`).join("")}</div></section>

@@ -37,6 +37,7 @@ P.page({
         <section class="blk what"><h2>${P.t("what")}</h2><ul>${(L(a.what) || []).map(x => `<li>${P.esc(x)}</li>`).join("")}</ul></section>
         <figure>${P.pic(a, "", "")}<figcaption>${P.credit(a)}</figcaption></figure>
         <div class="prose" style="margin-top:16px">${(L(a.body) || []).map(p => `<p>${P.esc(p)}</p>`).join("")}</div>
+        ${a.type === "breaking" ? "" : P.ad("inarticle")}
         ${L(a.why) ? `<section class="blk why"><h2>${P.t("why")}</h2><p class="prose" style="font-size:1.05rem">${P.esc(L(a.why))}</p></section>` : ""}
         ${L(a.take) ? `<section class="blk take"><h2>${P.t("take")}</h2><p class="prose" style="font-size:1.05rem">${P.esc(L(a.take))}</p></section>` : ""}
         ${(L(a.sources) || []).length ? `<section class="blk how"><h2>${P.t("how")}</h2><ol>${L(a.sources).map(s => `<li><a href="#">${P.esc(s)}</a></li>`).join("")}</ol></section>` : ""}
@@ -51,6 +52,7 @@ P.page({
       </article>
       <aside class="stack" style="align-self:start;position:sticky;top:96px">
         <div class="aside-box"><div class="row">${P.avatar(56)}<div><b>${L(P.D.journalist.name)}</b><p class="small muted">${L(P.D.journalist.title)}</p></div></div><a class="btn sm" href="about.html">${P.t("about")}</a></div>
+        ${matchMedia("(min-width:1024px)").matches ? P.ad("sidebar") : ""}
         <div class="aside-box most-read"><b>${P.t("mostRead")}</b><ol>${[...P.D.articles].filter(P.inLang).sort((x, y) => y.views - x.views).slice(0, 4).map(x => `<li><a href="article.html#${x.slug}" class="small">${P.esc(L(x.title))}</a></li>`).join("")}</ol></div>
       </aside>
     </div></div>`;

@@ -564,3 +564,24 @@ textarea.title-input{resize:none;line-height:1.4;font-size:1.3rem;min-height:aut
 }
 @media (max-width:640px){.form-actions .back,.form-actions > .save-state{display:none}.form-actions{justify-content:stretch}.form-actions .btn.primary,.form-actions .btn.danger{flex:1}}
 @media (max-width:1023px){body:has(.form-actions) .proto-fab{bottom:calc(132px + env(safe-area-inset-bottom,0px))}}
+.viewas{display:flex;align-items:center;gap:6px;color:var(--muted);margin-inline-end:4px}
+.viewas select{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 6px;max-width:140px}
+@media (max-width:640px){.viewas span{display:none}.viewas select{max-width:110px}}
+/* ads (reserved sizes, labelled) */
+.ad-slot{display:grid;gap:4px;justify-items:center;margin-block:18px}
+.ad-label{font-size:.68rem;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.ad-creative{display:flex;flex-direction:column;justify-content:center;gap:6px;width:100%;text-decoration:none;color:#fff;border-radius:10px;padding:14px 18px;
+  background:linear-gradient(120deg,hsl(var(--ah) 55% 32%),hsl(calc(var(--ah) + 30) 60% 22%));overflow:hidden}
+.ad-brand{font-size:.72rem;opacity:.85;font-weight:600}
+.ad-head{font-family:var(--display);font-weight:700;font-size:1.05rem;line-height:1.35}
+.ad-cta{align-self:flex-start;background:#fff;color:hsl(var(--ah) 55% 28%);border-radius:999px;padding:4px 12px;font-size:.78rem;font-weight:700}
+.ad-home .ad-creative{max-width:970px;height:100px}
+@media (min-width:768px){.ad-home .ad-creative{height:250px;padding:28px 40px}.ad-home .ad-head{font-size:1.8rem}}
+.ad-inarticle .ad-creative{width:300px;height:250px;max-width:100%}
+.ad-sidebar .ad-creative{width:300px;height:600px;max-width:100%;justify-content:flex-end}
+.ad-sidebar .ad-head{font-size:1.4rem}
+.ad-house{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:100px;border:1px dashed var(--line);border-radius:10px;text-decoration:none;color:var(--brand);font-weight:700}
+.ad-sponsor{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px;font-size:.85rem;color:var(--muted)}
+.ad-sponsor b{color:var(--ink)}
+.prose .ad-slot{font-family:var(--ui)}
+.fbody{grid-template-columns:minmax(0,1fr)}.field{min-width:0}.tag-input .tg{max-width:100%;overflow-wrap:anywhere}

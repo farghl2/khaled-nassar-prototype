@@ -27,7 +27,7 @@
       onlyAr: "هالمقال موجود بالعربي بس", onlyEn: "هالمقال موجود بالإنجليزي بس", sample: "بيانات تجريبية",
       protoMap: "خريطة النموذج", public: "الموقع العام", dashboard: "لوحة التحكم", close: "إغلاق",
       overview: "نظرة عامة", articles: "المقالات", newArticle: "مقال جديد", quick: "عاجل سريع", aiVis: "ظهور الذكاء الاصطناعي", report: "تقرير مقال",
-      analytics: "التحليلات", content: "المحتوى", settings: "الإعدادات", viewSite: "شوف الموقع", longRead: "قراءة طويلة", longEditor: "محرر القراءة الطويلة", longReads: "قراءات طويلة", press: "من الصحافة الكويتية", works: "أعمال دقّقتها", worksAdmin: "أعمال التدقيق والآراء", credits: "حقوق الصور", gotQ: "وصلنا سؤالك. إذا اخترناه، بتلقى الرد بالموجز أو بالملف."
+      analytics: "التحليلات", content: "المحتوى", settings: "الإعدادات", viewSite: "شوف الموقع", longRead: "قراءة طويلة", longEditor: "محرر القراءة الطويلة", longReads: "قراءات طويلة", press: "من الصحافة الكويتية", works: "أعمال دقّقتها", worksAdmin: "أعمال التدقيق والآراء", adsAdmin: "الإعلانات", team: "الفريق والصلاحيات", business: "الأعمال", system: "النظام", more: "المزيد", adLabel: "إعلان", credits: "حقوق الصور", gotQ: "وصلنا سؤالك. إذا اخترناه، بتلقى الرد بالموجز أو بالملف."
     },
     en: {
       proto: "Prototype · sample content", tagline: "Opinion and analysis from Kuwait", home: "Home", sections: "Sections", brief: "Brief",
@@ -48,7 +48,7 @@
       onlyAr: "This article is available in Arabic only", onlyEn: "This article is available in English only", sample: "Sample data",
       protoMap: "Prototype map", public: "Public site", dashboard: "Dashboard", close: "Close",
       overview: "Overview", articles: "Articles", newArticle: "New article", quick: "Quick breaking", aiVis: "AI visibility", report: "Article report",
-      analytics: "Analytics", content: "Content", settings: "Settings", viewSite: "View site", longRead: "Long read", longEditor: "Long-read editor", longReads: "Long reads", press: "From the Kuwaiti press", works: "Works I proofread", worksAdmin: "Works & reviews", credits: "Photo credits", gotQ: "Got your question. If we pick it, the answer will appear in the brief or the story file."
+      analytics: "Analytics", content: "Content", settings: "Settings", viewSite: "View site", longRead: "Long read", longEditor: "Long-read editor", longReads: "Long reads", press: "From the Kuwaiti press", works: "Works I proofread", worksAdmin: "Works & reviews", adsAdmin: "Ads", team: "Team & permissions", business: "Business", system: "System", more: "More", adLabel: "Advertisement", credits: "Photo credits", gotQ: "Got your question. If we pick it, the answer will appear in the brief or the story file."
     }
   };
 
@@ -131,10 +131,93 @@
     css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
   };
 
+  /* ---------------- SITE SETTINGS (A-SITE) ----------------
+     Defaults come from the sample data; the journalist's changes are stored in this browser (prototype only). */
+  const SITE_DEFAULTS = {
+    name: D.platform, by: D.platformBy, full: D.platformFull, color: "#0E6B5C", theme: "light", defaultLang: "ar",
+    statement: { ar: "منصة شخصية تعبّر عن رأي صاحبها", en: "A personal platform expressing the views of its owner" },
+    about: {
+      title: D.journalist.title, bio: D.journalist.bio, specialities: D.journalist.specialities, video: "https://youtube.com/",
+      experience: [
+        { role: { ar: "محرر الشؤون المحلية", en: "Local affairs editor" }, org: { ar: "صحيفة يومية", en: "A daily newspaper" }, from: "2016", to: "2024" },
+        { role: { ar: "مراسل برلماني", en: "Parliamentary correspondent" }, org: { ar: "موقع إخباري", en: "A news website" }, from: "2010", to: "2016" }],
+      awards: [{ name: { ar: "جائزة الصحافة الاستقصائية (مثال)", en: "Investigative journalism award (example)" }, year: "2022" }],
+      sections: [{ k: "bio", show: true }, { k: "experience", show: true }, { k: "works", show: true }, { k: "reviews", show: true }, { k: "request", show: true }, { k: "contact", show: true }]
+    },
+    menu: [{ p: "home", show: true }, { p: "brief", show: true }, { p: "files", show: true }, { p: "opinion", show: true }, { p: "longread", show: false }, { p: "press", show: false }, { p: "works", show: false }, { p: "about", show: true }],
+    home: [{ k: "brief", show: true }, { k: "latest", show: true }, { k: "ad", show: true }, { k: "files", show: true }, { k: "opinion", show: true }, { k: "longreads", show: true }, { k: "press", show: true }, { k: "mostread", show: true }],
+    seo: { template: "{title} · آخر الأخبار مع خالد نصار", homeTitle: { ar: "آخر الأخبار مع خالد نصار", en: "Latest News with Khaled Nassar" },
+      homeDesc: { ar: "أخبار وتحليلات من الكويت بصوت خالد نصار: الموجز اليومي، الملفات، والتحقيقات.", en: "News and analysis from Kuwait by Khaled Nassar: the daily brief, story files and investigations." },
+      ogImg: "skyline", google: "", bing: "", noindex: false, sameAs: ["https://x.com/", "https://instagram.com/"],
+      redirects: [{ from: "/ar/articles/media-law-changes", to: "/ar/articles/media-law-what-changes", auto: true }] },
+    social: { x: "@khaled", instagram: "khaled", snapchat: "khaled", youtube: "", tiktok: "", waAr: "https://whatsapp.com/channel/…", waEn: "", waTemplate: "*{title}*\n\n{points}\n\n{link}" },
+    pages: [{ k: "editorial", req: true, updated: "2026-11-20" }, { k: "corrections", req: true, updated: "2026-11-20" }, { k: "privacy", req: true, updated: "2026-11-25" }, { k: "contact", req: false, updated: "2026-11-01" }, { k: "advertise", req: false, updated: "2026-11-27" }],
+    ads: { live: false, placements: { home: true, inarticle: true, sidebar: true, brief: true } },
+    history: []
+  };
+  const isObj = o => o && typeof o === "object" && !Array.isArray(o);
+  const merge = (a, b) => { const o = { ...a }; for (const k in b || {}) o[k] = isObj(a[k]) && isObj(b[k]) ? merge(a[k], b[k]) : b[k]; return o; };
+  let saved = {}; try { saved = JSON.parse(store.get("site", "{}")) || {}; } catch (e) { saved = {}; }
+  P.site = merge(SITE_DEFAULTS, saved);
+  P.siteDefaults = SITE_DEFAULTS;
+  P.saveSite = (group, label, next) => {
+    const before = JSON.stringify(P.site[group]);
+    P.site.history = [{ group, label, before, after: JSON.stringify(next), at: new Date().toISOString(), by: P.role().name }, ...(P.site.history || [])].slice(0, 50);
+    P.site[group] = next; store.set("site", JSON.stringify(P.site));
+  };
+  P.restoreSite = i => { const h = P.site.history[i]; P.saveSite(h.group, (P.lang === "ar" ? "استرجاع: " : "Restore: ") + h.label, JSON.parse(h.before)); };
+  P.resetSite = () => { store.set("site", "{}"); P.site = merge(SITE_DEFAULTS, {}); };
+
+  /* ---------------- ROLES AND PERMISSIONS (A-USER) ---------------- */
+  const PERMS = {
+    content: ["draft", "editOwn", "editOthers", "publish", "breaking", "delete", "corrections", "translate", "longreads", "files", "brief", "live", "media"],
+    audience: ["messages", "questions", "requests"],
+    works: ["worksEdit", "reviewsEdit", "reviewsShow"],
+    analytics: ["analytics", "export"],
+    site: ["siteIdentity", "siteAbout", "siteNav", "sitePages", "siteSeo", "siteSocial", "siteAi", "siteIntegrations"],
+    ads: ["adsManage", "adsApprove", "adsReports", "adsMoney"],
+    people: ["people"]
+  };
+  const ALL = Object.values(PERMS).flat();
+  const ROLES_DEFAULT = {
+    owner: { name: { ar: "صاحب المنصة", en: "Owner" }, perms: ALL, fixed: true },
+    editor: { name: { ar: "محرر", en: "Editor" }, perms: [...PERMS.content, ...PERMS.audience, "analytics"] },
+    writer: { name: { ar: "كاتب", en: "Writer" }, perms: ["draft", "editOwn", "media"] },
+    social: { name: { ar: "سوشيال ميديا", en: "Social media" }, perms: ["analytics"] },
+    analyst: { name: { ar: "محلل بيانات", en: "Analyst" }, perms: ["analytics", "export"] },
+    proof: { name: { ar: "مساعد تدقيق", en: "Proofreading assistant" }, perms: ["worksEdit", "reviewsEdit", "requests"] },
+    ads: { name: { ar: "مبيعات الإعلانات", en: "Ad sales" }, perms: ["adsManage", "adsReports"] }
+  };
+  let savedRoles = {}; try { savedRoles = JSON.parse(store.get("roles", "{}")) || {}; } catch (e) { }
+  P.PERMS = PERMS; P.ROLES = { ...ROLES_DEFAULT, ...savedRoles };
+  P.saveRoles = () => { const custom = {}; for (const k in P.ROLES) if (!ROLES_DEFAULT[k] || JSON.stringify(P.ROLES[k]) !== JSON.stringify(ROLES_DEFAULT[k])) custom[k] = P.ROLES[k]; store.set("roles", JSON.stringify(custom)); };
+  P.role = () => { const k = store.get("viewas", "owner"); const r = P.ROLES[k] || P.ROLES.owner; return { key: P.ROLES[k] ? k : "owner", name: P.L(r.name), perms: r.perms }; };
+  P.can = perm => P.role().perms.includes(perm);
+  /* page → permission needed (any of) */
+  const PAGE_PERMS = { "admin": ["analytics"], "admin-report": ["analytics"], "admin-ai": ["analytics", "siteAi"], "admin-articles": ["draft", "editOwn"], "admin-editor": ["draft", "editOwn"],
+    "admin-longread": ["longreads"], "admin-quick": ["breaking"], "admin-works": ["worksEdit", "reviewsEdit"], "admin-ads": ["adsManage", "adsReports"],
+    "admin-settings": PERMS.site, "admin-team": ["people"] };
+  P.canPage = page => !PAGE_PERMS[page] || PAGE_PERMS[page].some(P.can);
+
+  /* Ads (A-ADS-02, A-ADS-04): first-party, labelled, fixed size, house ad when nothing matches. */
+  P.ad = place => {
+    const A = window.ADS; if (!A || !P.site.ads.placements[place]) return "";
+    const c = A.campaigns.filter(x => x.status === "running" && x.places.includes(place) && x.langs.includes(P.lang)).sort((a, b) => b.priority - a.priority)[0];
+    const label = `<span class="ad-label">${P.t("adLabel")}${c ? ` · ${P.esc(P.L(A.advertisers.find(a => a.id === c.adv).name))}` : ""} · ${P.lang === "ar" ? "مثال" : "Example"}</span>`;
+    if (place === "brief") return c ? `<div class="ad-sponsor"><span>${P.lang === "ar" ? "برعاية" : "Sponsored by"}</span><b>${P.esc(P.L(c.head))}</b><span class="ad-label">${P.lang === "ar" ? "مثال" : "Example"}</span></div>` : "";
+    if (!c) return `<div class="ad-slot ad-${place}"><a class="ad-house" href="#">${icon("wa")} ${P.t("waTitle")}</a></div>`;
+    const adv = A.advertisers.find(a => a.id === c.adv);
+    return `<div class="ad-slot ad-${place}">${label}<a class="ad-creative" href="#" rel="sponsored noopener" target="_blank" style="--ah:${adv.hue}" data-ad="${c.id}">
+      <span class="ad-brand">${P.esc(P.L(adv.name))}</span><span class="ad-head">${P.esc(P.L(c.head))}</span>${P.L(c.cta) ? `<span class="ad-cta">${P.esc(P.L(c.cta))}</span>` : ""}</a></div>`;
+  };
+
   function applyDocLang() {
     document.documentElement.lang = P.lang;
     document.documentElement.dir = P.lang === "ar" ? "rtl" : "ltr";
-    const th = store.get("theme", "light"); if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme;
+    let th = store.get("theme", P.site.theme); if (th === "system") th = ""; if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme;
+    const dark = th === "dark" || (!th && matchMedia("(prefers-color-scheme: dark)").matches);
+    if (P.site.color && !dark) { document.documentElement.style.setProperty("--brand", P.site.color); document.documentElement.style.setProperty("--brand-soft", `color-mix(in srgb, ${P.site.color} 12%, #fff)`); }
+    else { document.documentElement.style.removeProperty("--brand"); document.documentElement.style.removeProperty("--brand-soft"); }
     document.documentElement.style.setProperty("--scale", store.get("scale", "1"));
   }
 
@@ -145,14 +228,15 @@
 
   /* ---------------- PUBLIC SHELL ---------------- */
   function publicHeader(page) {
-    const nav = [["home", "home"], ["brief", "brief"], ["files", "files"], ["opinion", "opinion"], ["about", "about"]];
+    const navKey = { home: "home", brief: "brief", files: "files", opinion: "opinion", longread: "longReads", press: "press", works: "works", about: "about" };
+    const nav = P.site.menu.filter(m => m.show).map(m => [m.p, navKey[m.p] || m.p]);
     const isDark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
     const b = D.breaking; const dismissed = store.get("dismiss-" + b.id, "") === "1";
     return `
     <div class="proto-ribbon">${P.t("proto")}</div>
     <header class="site-header"><div class="wrap bar">
       <button class="icon-btn menu-toggle" data-act="menu" aria-label="${P.t("menu")}">${icon("menu")}</button>
-      <a class="brand" href="home.html" aria-label="${P.L(D.platformFull)}"><span class="mark">${P.L(D.journalist.initials)}</span><span><span class="name">${P.L(D.platform)}</span><span class="tagline">${P.L(D.platformBy)}</span></span></a>
+      <a class="brand" href="home.html" aria-label="${P.esc(P.L(P.site.full))}"><span class="mark">${P.L(D.journalist.initials)}</span><span><span class="name">${P.esc(P.L(P.site.name))}</span><span class="tagline">${P.esc(P.L(P.site.by))}</span></span></a>
       <nav class="main-nav" aria-label="main">${nav.map(([p, k]) => `<a href="${p}.html" ${p === page ? 'aria-current="page"' : ""}>${P.t(k)}</a>`).join("")}</nav>
       <a class="icon-btn" href="search.html" aria-label="${P.t("search")}">${icon("search")}</a>
       <button class="icon-btn" data-act="theme" aria-label="${P.t("dark")}">${icon(isDark ? "sun" : "moon")}</button>
@@ -165,8 +249,8 @@
 
   function publicFooter() {
     return `<footer class="site-footer"><div class="wrap cols">
-      <div class="stack"><a class="brand" href="home.html" style="padding:0"><span class="mark">${P.L(D.journalist.initials)}</span><span class="name" style="color:var(--ink)">${P.L(D.platformFull)}</span></a>
-        <p class="statement">${P.t("statement")}</p><p class="muted small">© 2026 · ${P.t("sample")}</p></div>
+      <div class="stack"><a class="brand" href="home.html" style="padding:0"><span class="mark">${P.L(D.journalist.initials)}</span><span class="name" style="color:var(--ink)">${P.esc(P.L(P.site.full))}</span></a>
+        <p class="statement">${P.esc(P.L(P.site.statement))}</p><p class="muted small">© 2026 · ${P.t("sample")}</p></div>
       <div><a href="about.html">${P.t("about")}</a><a href="#">${P.t("editorial")}</a><a href="#">${P.t("correctionsPolicy")}</a><a href="#">${P.t("corrections")}</a></div>
       <div><a href="#">${P.t("privacy")}</a><a href="#">${P.t("contact")}</a><a href="#">${P.t("advertise")}</a><a href="credits.html">${P.lang === "ar" ? "حقوق الصور" : "Photo credits"}</a><a href="#">${P.t("rss")}</a></div>
     </div></footer>`;
@@ -192,21 +276,28 @@
   /* ---------------- ADMIN SHELL ---------------- */
   const ADMIN_NAV = [
     { grp: "analytics", items: [["admin", "overview", "chart"], ["admin-report", "report", "eye"], ["admin-ai", "aiVis", "ai"]] },
-    { grp: "content", items: [["admin-articles", "articles", "doc"], ["admin-editor", "newArticle", "plus"], ["admin-longread", "longEditor", "text"], ["admin-quick", "quick", "bolt"], ["admin-works", "worksAdmin", "doc"]] }
+    { grp: "content", items: [["admin-articles", "articles", "doc"], ["admin-editor", "newArticle", "plus"], ["admin-longread", "longEditor", "text"], ["admin-quick", "quick", "bolt"], ["admin-works", "worksAdmin", "doc"]] },
+    { grp: "business", items: [["admin-ads", "adsAdmin", "chart"]] },
+    { grp: "system", items: [["admin-settings", "settings", "gear"], ["admin-team", "team", "eye"]] }
   ];
   function adminSide(page) {
     return `<aside class="side"><a class="brand" href="admin.html" style="padding:4px 8px 12px;color:var(--ink)"><span class="mark">${P.L(D.journalist.initials)}</span><span class="name">${P.t("dashboard")}</span></a>
-      ${ADMIN_NAV.map(g => `<div class="grp">${P.t(g.grp)}</div>${g.items.map(([p, k, ic]) => `<a href="${p}.html" ${p === page ? 'aria-current="page"' : ""}>${icon(ic)}${P.t(k)}</a>`).join("")}`).join("")}
-      <div class="grp">·</div><a href="#">${icon("gear")}${P.t("settings")}</a><a href="home.html">${icon("home")}${P.t("viewSite")}</a></aside>`;
+      ${ADMIN_NAV.map(g => { const its = g.items.filter(([p]) => P.canPage(p)); return its.length ? `<div class="grp">${P.t(g.grp)}</div>${its.map(([p, k, ic]) => `<a href="${p}.html" ${p === page ? 'aria-current="page"' : ""}>${icon(ic)}${P.t(k)}</a>`).join("")}` : ""; }).join("")}
+      <div class="grp">·</div><a href="home.html">${icon("home")}${P.t("viewSite")}</a></aside>`;
   }
   function adminBottom(page) {
-    const items = [["admin", "overview", "chart"], ["admin-articles", "articles", "doc"], ["admin-quick", "quick", "bolt"], ["admin-editor", "newArticle", "plus"], ["admin-ai", "aiVis", "ai"]];
-    return `<nav class="bottom-nav" aria-label="dashboard">${items.map(([p, k, ic]) => `<a href="${p}.html" class="${p === "admin-quick" ? "hot" : ""}" ${p === page ? 'aria-current="page"' : ""}>${icon(ic)}<span>${P.t(k)}</span></a>`).join("")}</nav>`;
+    const items = [["admin", "overview", "chart"], ["admin-articles", "articles", "doc"], ["admin-quick", "quick", "bolt"], ["admin-editor", "newArticle", "plus"], ["admin-settings", "more", "gear"]].filter(([p]) => P.canPage(p) || p === "admin-settings");
+    return `<nav class="bottom-nav" aria-label="dashboard">${items.map(([p, k, ic]) => `<a href="${p === "admin-settings" && !P.canPage(p) ? "#" : p + ".html"}" ${p === "admin-settings" ? 'data-act="more"' : ""} class="${p === "admin-quick" ? "hot" : ""}" ${p === page ? 'aria-current="page"' : ""}>${icon(ic)}<span>${P.t(k)}</span></a>`).join("")}</nav>`;
   }
 
+  function moreMenu() {
+    const all = ADMIN_NAV.flatMap(g => g.items).filter(([p]) => P.canPage(p));
+    P.modal(`<div class="row" style="justify-content:space-between"><h2>${P.t("more")}</h2><button class="icon-btn" data-close aria-label="${P.t("close")}">${icon("x")}</button></div>
+      <div class="menu-list">${all.map(([p, k, ic]) => `<a class="btn" style="justify-content:flex-start" href="${p}.html">${icon(ic)} ${P.t(k)}</a>`).join("")}<a class="btn" style="justify-content:flex-start" href="home.html">${icon("home")} ${P.t("viewSite")}</a></div>`);
+  }
   function protoMap() {
     const pub = [["home", "home"], ["article", "articles"], ["longread", "longRead"], ["brief", "brief"], ["files", "files"], ["file", "files"], ["live", "live"], ["search", "search"], ["opinion", "opinion"], ["about", "about"], ["press", "press"], ["works", "works"], ["credits", "credits"]];
-    const adm = [["admin", "overview"], ["admin-report", "report"], ["admin-ai", "aiVis"], ["admin-articles", "articles"], ["admin-editor", "newArticle"], ["admin-longread", "longEditor"], ["admin-quick", "quick"], ["admin-works", "worksAdmin"]];
+    const adm = [["admin", "overview"], ["admin-report", "report"], ["admin-ai", "aiVis"], ["admin-articles", "articles"], ["admin-editor", "newArticle"], ["admin-longread", "longEditor"], ["admin-quick", "quick"], ["admin-works", "worksAdmin"], ["admin-ads", "adsAdmin"], ["admin-settings", "settings"], ["admin-team", "team"]];
     const names = { article: P.lang === "ar" ? "صفحة مقال" : "Article page", file: P.lang === "ar" ? "صفحة ملف" : "Story file page" };
     P.modal(`<div class="row" style="justify-content:space-between"><h2>${P.t("protoMap")}</h2><button class="icon-btn" data-close aria-label="${P.t("close")}">${icon("x")}</button></div>
       <div class="proto-map stack"><strong>${P.t("public")}</strong><div class="grid">${pub.map(([p, k]) => `<a href="${p}.html"><span>${names[p] || P.t(k)}</span><span class="muted small">${p}.html</span></a>`).join("")}</div>
@@ -246,21 +337,24 @@
   P.page = function ({ kind, page, title, render, after, hashRoute = true }) {
     current = function () {
       applyDocLang();
-      document.title = (typeof title === "function" ? title() : title) + " · " + P.L(D.platformFull);
+      document.title = (typeof title === "function" ? title() : title) + " · " + P.L(P.site.full);
       const root = document.getElementById("app");
       if (kind === "admin") {
         root.innerHTML = `<div class="proto-ribbon">${P.t("proto")}</div><div class="admin">${adminSide(page)}<div style="min-width:0">
+          ${P.site.seo.noindex ? `<div class="breaking-banner"><div class="wrap" style="justify-content:center"><b>SEO</b><span>${P.lang === "ar" ? "الموقع مخفي عن محركات البحث" : "The site is hidden from search engines"}</span></div></div>` : ""}
           <header class="topbar"><div class="bar"><h1>${typeof title === "function" ? title() : title}</h1>
+          <label class="viewas small"><span>${P.lang === "ar" ? "اعرض كـ" : "View as"}</span><select data-viewas aria-label="view as">${Object.entries(P.ROLES).map(([k, r]) => `<option value="${k}" ${P.role().key === k ? "selected" : ""}>${P.esc(P.L(r.name))}</option>`).join("")}</select></label>
           <button class="icon-btn" data-act="theme" aria-label="${P.t("dark")}">${icon("moon")}</button>
           <button class="lang-btn" data-act="lang">${P.t("switchLang")}</button></div></header>
-          <main class="admin-main" id="main">${render()}</main></div></div>${adminBottom(page)}
+          <main class="admin-main" id="main">${P.canPage(page) ? render() : `<div class="empty stack" style="justify-items:center;gap:10px;margin-top:40px">${icon("eye")}<b>${P.lang === "ar" ? "ما عندك صلاحية لهالصفحة. اطلبها من صاحب المنصة." : "You don't have access to this. Ask the owner."}</b><span class="small">${P.lang === "ar" ? "دورك الحالي" : "Your role"}: ${P.esc(P.role().name)}</span></div>`}</main></div></div>${adminBottom(page)}
           <button class="proto-fab" data-act="map">${P.t("protoMap")}</button>`;
       } else {
         root.innerHTML = `${publicHeader(page)}<main class="site" id="main">${render()}</main>${publicFooter()}${consentBar()}
           <button class="proto-fab" data-act="map">${P.t("protoMap")}</button>`;
       }
-      after && after();
+      if (kind !== "admin" || P.canPage(page)) after && after();
       wirePlayers();
+      document.querySelector("[data-viewas]")?.addEventListener("change", e => { store.set("viewas", e.target.value); P.rerender(); });
     };
     document.addEventListener("click", e => {
       const inf = e.target.closest("[data-audio-info]");
@@ -272,6 +366,7 @@
       if (act === "theme") toggleTheme();
       if (act === "menu") drawer();
       if (act === "map") protoMap();
+      if (act === "more") { e.preventDefault(); moreMenu(); }
       if (act === "dismiss") { store.set("dismiss-" + D.breaking.id, "1"); P.rerender(); }
       if (act === "consent-yes" || act === "consent-no") { store.set("consent", act === "consent-yes" ? "yes" : "no"); a.closest(".consent").remove(); }
     });
