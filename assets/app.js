@@ -27,7 +27,7 @@
       onlyAr: "هالمقال موجود بالعربي بس", onlyEn: "هالمقال موجود بالإنجليزي بس", sample: "بيانات تجريبية",
       protoMap: "خريطة النموذج", public: "الموقع العام", dashboard: "لوحة التحكم", close: "إغلاق",
       overview: "نظرة عامة", articles: "المقالات", newArticle: "مقال جديد", quick: "عاجل سريع", aiVis: "ظهور الذكاء الاصطناعي", report: "تقرير مقال",
-      analytics: "التحليلات", content: "المحتوى", settings: "الإعدادات", viewSite: "شوف الموقع", longRead: "قراءة طويلة", longEditor: "محرر القراءة الطويلة", longReads: "قراءات طويلة", press: "من الصحافة الكويتية", credits: "حقوق الصور", gotQ: "وصلنا سؤالك. إذا اخترناه، بتلقى الرد بالموجز أو بالملف."
+      analytics: "التحليلات", content: "المحتوى", settings: "الإعدادات", viewSite: "شوف الموقع", longRead: "قراءة طويلة", longEditor: "محرر القراءة الطويلة", longReads: "قراءات طويلة", press: "من الصحافة الكويتية", works: "أعمال دقّقتها", worksAdmin: "أعمال التدقيق والآراء", credits: "حقوق الصور", gotQ: "وصلنا سؤالك. إذا اخترناه، بتلقى الرد بالموجز أو بالملف."
     },
     en: {
       proto: "Prototype · sample content", tagline: "Opinion and analysis from Kuwait", home: "Home", sections: "Sections", brief: "Brief",
@@ -48,7 +48,7 @@
       onlyAr: "This article is available in Arabic only", onlyEn: "This article is available in English only", sample: "Sample data",
       protoMap: "Prototype map", public: "Public site", dashboard: "Dashboard", close: "Close",
       overview: "Overview", articles: "Articles", newArticle: "New article", quick: "Quick breaking", aiVis: "AI visibility", report: "Article report",
-      analytics: "Analytics", content: "Content", settings: "Settings", viewSite: "View site", longRead: "Long read", longEditor: "Long-read editor", longReads: "Long reads", press: "From the Kuwaiti press", credits: "Photo credits", gotQ: "Got your question. If we pick it, the answer will appear in the brief or the story file."
+      analytics: "Analytics", content: "Content", settings: "Settings", viewSite: "View site", longRead: "Long read", longEditor: "Long-read editor", longReads: "Long reads", press: "From the Kuwaiti press", works: "Works I proofread", worksAdmin: "Works & reviews", credits: "Photo credits", gotQ: "Got your question. If we pick it, the answer will appear in the brief or the story file."
     }
   };
 
@@ -192,7 +192,7 @@
   /* ---------------- ADMIN SHELL ---------------- */
   const ADMIN_NAV = [
     { grp: "analytics", items: [["admin", "overview", "chart"], ["admin-report", "report", "eye"], ["admin-ai", "aiVis", "ai"]] },
-    { grp: "content", items: [["admin-articles", "articles", "doc"], ["admin-editor", "newArticle", "plus"], ["admin-longread", "longEditor", "text"], ["admin-quick", "quick", "bolt"]] }
+    { grp: "content", items: [["admin-articles", "articles", "doc"], ["admin-editor", "newArticle", "plus"], ["admin-longread", "longEditor", "text"], ["admin-quick", "quick", "bolt"], ["admin-works", "worksAdmin", "doc"]] }
   ];
   function adminSide(page) {
     return `<aside class="side"><a class="brand" href="admin.html" style="padding:4px 8px 12px;color:var(--ink)"><span class="mark">${P.L(D.journalist.initials)}</span><span class="name">${P.t("dashboard")}</span></a>
@@ -205,8 +205,8 @@
   }
 
   function protoMap() {
-    const pub = [["home", "home"], ["article", "articles"], ["longread", "longRead"], ["brief", "brief"], ["files", "files"], ["file", "files"], ["live", "live"], ["search", "search"], ["opinion", "opinion"], ["about", "about"], ["press", "press"], ["credits", "credits"]];
-    const adm = [["admin", "overview"], ["admin-report", "report"], ["admin-ai", "aiVis"], ["admin-articles", "articles"], ["admin-editor", "newArticle"], ["admin-longread", "longEditor"], ["admin-quick", "quick"]];
+    const pub = [["home", "home"], ["article", "articles"], ["longread", "longRead"], ["brief", "brief"], ["files", "files"], ["file", "files"], ["live", "live"], ["search", "search"], ["opinion", "opinion"], ["about", "about"], ["press", "press"], ["works", "works"], ["credits", "credits"]];
+    const adm = [["admin", "overview"], ["admin-report", "report"], ["admin-ai", "aiVis"], ["admin-articles", "articles"], ["admin-editor", "newArticle"], ["admin-longread", "longEditor"], ["admin-quick", "quick"], ["admin-works", "worksAdmin"]];
     const names = { article: P.lang === "ar" ? "صفحة مقال" : "Article page", file: P.lang === "ar" ? "صفحة ملف" : "Story file page" };
     P.modal(`<div class="row" style="justify-content:space-between"><h2>${P.t("protoMap")}</h2><button class="icon-btn" data-close aria-label="${P.t("close")}">${icon("x")}</button></div>
       <div class="proto-map stack"><strong>${P.t("public")}</strong><div class="grid">${pub.map(([p, k]) => `<a href="${p}.html"><span>${names[p] || P.t(k)}</span><span class="muted small">${p}.html</span></a>`).join("")}</div>

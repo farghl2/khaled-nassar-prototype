@@ -10,20 +10,31 @@ P.page({
       <button class="btn primary">${tx("نزّل البطاقة", "Download card")}</button><button class="btn" id="cp">${tx("انسخ نص الواتساب", "Copy WhatsApp text")}</button>
       <a class="btn ghost" href="admin-editor.html">${tx("كمّل التفاصيل في المحرر", "Add details in the editor")}</a><a class="btn ghost" href="admin.html">${tx("شوف الزيارات الحين", "Watch real-time")}</a></div></div>`;
     const ok = Q.title.trim().length > 5 && Q.slug.length > 3;
+    const cnt = (n, max) => `<span class="counter ${n === 0 ? "" : n > max ? "warn" : "ok"}">${n} / ${max}</span>`;
     return `<div class="phone-frame stack">
       <div class="since" style="background:var(--alert-soft)"><b style="color:var(--alert)">${P.t("breaking")}</b>${tx("أقل من دقيقة من هنا للنشر", "Under a minute from here to live")}</div>
-      <div class="field"><label for="t">${tx("العنوان", "Headline")}</label><input class="input" id="t" value="${P.esc(Q.title)}" placeholder="${tx("شنو صار؟", "What happened?")}"></div>
-      <div class="field"><label for="l">${tx("سطرين", "Two lines")}</label><textarea class="input" id="l" rows="3">${P.esc(Q.line)}</textarea></div>
-      <div class="row"><button class="btn" id="cam" style="flex:1">${Q.img ? "✓ " : ""}${tx("كاميرا", "Camera")}</button><button class="btn" id="gal" style="flex:1">${tx("المعرض", "Gallery")}</button></div>
-      ${Q.img ? `<div class="ph wide" style="--h:355"></div><span class="small muted">${tx("الحقوق: ", "Credit: ")}${P.L(P.D.journalist.name)}</span>` : ""}
-      <div class="row"><select class="input" style="flex:1">${P.D.sections.map(s => `<option>${P.L(s.name)}</option>`).join("")}</select><select class="input" style="flex:1"><option>عربي</option><option>English</option></select></div>
-      <div class="field"><label for="s">${tx("الرابط بالإنجليزي", "English slug")}</label><input class="input ltr" id="s" dir="ltr" value="${P.esc(Q.slug)}" placeholder="ring-road-closure"></div>
-      <button class="btn danger" id="go" ${ok ? "" : "disabled"} style="min-height:52px;font-size:1.05rem">${P.icon("bolt")} ${tx("انشر عاجل", "Publish breaking")}</button>
-      <p class="small muted">${tx("فيه عاجل شغال الحين. النشر بيستبدله.", "A breaking item is active. Publishing replaces it.")}</p></div>`;
+      <section class="fcard"><div class="fhead">${tx("الخبر", "The news")}</div><div class="fbody">
+        <div class="field"><div class="lab"><label for="t" class="req">${tx("العنوان", "Headline")}</label>${cnt(Q.title.trim().length, 90)}</div><input class="input" id="t" value="${P.esc(Q.title)}" dir="auto" placeholder="${tx("شنو صار؟", "What happened?")}"></div>
+        <div class="field"><div class="lab"><label for="l">${tx("سطرين", "Two lines")} <span class="opt">${tx("(اختياري)", "(optional)")}</span></label>${cnt(Q.line.length, 200)}</div><textarea class="input" id="l" rows="3" dir="auto">${P.esc(Q.line)}</textarea></div>
+      </div></section>
+      <section class="fcard"><div class="fhead">${tx("الصورة", "Photo")} <span class="badge small muted">${tx("اختياري", "Optional")}</span></div><div class="fbody">
+        <div class="row"><button type="button" class="btn" id="cam" style="flex:1">${Q.img ? "✓ " : ""}${tx("كاميرا", "Camera")}</button><button type="button" class="btn" id="gal" style="flex:1">${tx("المعرض", "Gallery")}</button></div>
+        ${Q.img ? `${P.pic({ img: "highway" }, "wide", "")}<span class="small muted">${tx("الحقوق: ", "Credit: ")}${P.L(P.D.journalist.name)}</span>` : ""}
+      </div></section>
+      <section class="fcard"><div class="fhead">${tx("التصنيف والرابط", "Section and URL")}</div><div class="fbody">
+        <div class="field"><span class="lab"><label>${tx("القسم", "Section")}</label></span><div class="chips pick">${P.D.sections.map((s, i) => `<button type="button" class="chip" data-qs="${s.slug}" aria-pressed="${(Q.section || P.D.sections[0].slug) === s.slug}">${P.L(s.name)}</button>`).join("")}</div></div>
+        <div class="field"><span class="lab"><label>${tx("اللغة", "Language")}</label></span><div class="chips pick">${[["ar", "عربي"], ["en", "English"]].map(([v, l]) => `<button type="button" class="chip" data-ql="${v}" aria-pressed="${(Q.lang || "ar") === v}">${l}</button>`).join("")}</div></div>
+        <div class="field"><div class="lab"><label for="s" class="req">${tx("الرابط بالإنجليزي", "English slug")}</label></div><input class="input ltr" id="s" dir="ltr" value="${P.esc(Q.slug)}" placeholder="ring-road-closure"><span class="hint">${tx("حروف إنجليزية صغيرة وشرطات.", "Lowercase Latin letters and hyphens.")}</span></div>
+      </div></section>
+      <p class="small muted">${tx("فيه عاجل شغال الحين. النشر بيستبدله.", "A breaking item is active. Publishing replaces it.")}</p>
+      <div class="form-actions"><span class="small muted" style="margin-inline-end:auto">${ok ? tx("جاهز", "Ready") : tx("العنوان والرابط مطلوبين", "Headline and slug required")}</span>
+        <button class="btn danger" id="go" ${ok ? "" : "disabled"}>${P.icon("bolt")} ${tx("انشر عاجل", "Publish breaking")}</button></div></div>`;
   },
   after() {
     const keep = (id, k, f) => { const el = document.getElementById(id); if (el) el.oninput = () => { Q[k] = f ? f(el.value) : el.value; const p = el.selectionStart; P.rerender(); const n = document.getElementById(id); n.focus(); try { n.setSelectionRange(p, p); } catch (e) { } }; };
     keep("t", "title"); keep("l", "line"); keep("s", "slug", slugify);
+    document.querySelectorAll("[data-qs]").forEach(b => b.onclick = () => { Q.section = b.dataset.qs; P.rerender(); });
+    document.querySelectorAll("[data-ql]").forEach(b => b.onclick = () => { Q.lang = b.dataset.ql; P.rerender(); });
     const cam = document.getElementById("cam"); if (cam) cam.onclick = () => { Q.img = true; P.rerender(); };
     const gal = document.getElementById("gal"); if (gal) gal.onclick = () => { Q.img = true; P.rerender(); };
     const go = document.getElementById("go"); if (go) go.onclick = () => {
